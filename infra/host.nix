@@ -1,4 +1,4 @@
-# The host of the self-hosted mode, per ADR-0201. It runs the app and the database as two microVMs, and the host
+# The host of the self-hosted mode, per ADR-0200. It runs the app and the database as two microVMs, and the host
 # drops every connection between them except the app to the database.
 {
   lib,

@@ -1,4 +1,4 @@
-# The self-hosted mode, per ADR-0201: the host, its deploy, and its full tier. flake.nix loads this file only when
+# The self-hosted mode, per ADR-0200: the host, its deploy, and its full tier. flake.nix loads this file only when
 # it exists, so a project on a provider has none of it.
 {
   inputs,
@@ -45,7 +45,7 @@ in
     ];
   };
 
-  # A deploy that loses SSH rolls back by itself, per ADR-0201.
+  # A deploy that loses SSH rolls back by itself, per ADR-0200.
   tabkit.deploy.nodes.host.hostname = settings.address;
 
   perSystem =

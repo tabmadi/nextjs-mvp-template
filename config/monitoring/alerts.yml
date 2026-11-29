@@ -1,4 +1,4 @@
-# The alerts of the database, per ADR-0201. The tabkit module adds the base alerts of the host. Each alert names its
+# The alerts of the database, per ADR-0200. The tabkit module adds the base alerts of the host. Each alert names its
 # runbook in docs/guide/runbooks/.
 groups:
   - name: database

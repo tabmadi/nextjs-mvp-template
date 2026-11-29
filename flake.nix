@@ -18,7 +18,7 @@
       inputs.flake-parts.follows = "flake-parts";
       inputs.nixos-stable.follows = "nixos";
     };
-    # The disk layout of the self-hosted mode, per ADR-0201. A project on a provider never fetches it.
+    # The disk layout of the self-hosted mode, per ADR-0200. A project on a provider never fetches it.
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -35,7 +35,7 @@
         tabkit.flakeModules.bun
       ]
       ++ inputs.nixpkgs.lib.optional (builtins.pathExists ./template/scope.nix) ./template/scope.nix
-      # The self-hosted mode of ADR-0201 adds the host, its deploy, and its full tier. A project on a provider has no infra/.
+      # The self-hosted mode of ADR-0200 adds the host, its deploy, and its full tier. A project on a provider has no infra/.
       ++ inputs.nixpkgs.lib.optional (builtins.pathExists ./infra/flake-module.nix) ./infra/flake-module.nix;
 
       perSystem =
@@ -76,7 +76,7 @@
             }
           );
 
-          # The image that every provider runs, per ADR-0200. It runs as a user without privileges.
+          # The image that every provider runs, per ADR-0201. It runs as a user without privileges.
           image = pkgs.dockerTools.buildLayeredImage {
             name = "app";
             tag = "latest";

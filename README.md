@@ -95,7 +95,7 @@ just db-migrate
 just dev                          # the inner loop
 ```
 
-`just check` is the gate: lint, test, and build. Run it before you finish a change. `just ci` runs exactly what CI runs, and the `pre-push` hook runs it, per [the testing guide](docs/guide/testing.md). `just image-up` runs the production image locally, which is the full tier of ADR-0200.
+`just check` is the gate: lint, test, and build. Run it before you finish a change. `just ci` runs exactly what CI runs, and the `pre-push` hook runs it, per [the testing guide](docs/guide/testing.md). `just image-up` runs the production image locally, which is the full tier of ADR-0201.
 
 ---
 

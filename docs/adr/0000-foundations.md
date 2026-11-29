@@ -10,7 +10,7 @@ Forces decide an architecture style. The product category does not: two products
 | Axis | Question | Range | This repo |
 | --- | --- | --- | --- |
 | A: Decomposition pressure | Must parts ship, scale, or fail independently | from monolith to many services | **none** |
-| B: Operational sovereignty | Who is permitted to run it | from managed, through hybrid, to self-hosted | **managed**, or one owned machine in the self-hosted mode of [ADR-0201](0201-self-hosted-mode.md) |
+| B: Operational sovereignty | Who is permitted to run it | from managed, through hybrid, to self-hosted | **managed**, or one owned machine in the self-hosted mode of [ADR-0200](0200-self-hosted-mode.md) |
 | C: Correctness stakes | What a wrong answer costs | from cosmetic, through transactional, to regulated | transactional |
 
 A project with no decomposition pressure and no sovereignty constraint pays nothing to run a platform: the provider operates it. Nobody is paged for a component that this repo does not run.
@@ -106,8 +106,10 @@ An ADR states what is true of this repo. It is law, not a plan: no roadmap, no f
 | --- | --- | --- |
 | 0000 and 0001 | Foundations and documentation | Every repo |
 | 0100 to 0109 | The shared toolchain: environment, source control and CI, dependency updates, tasks, formatters and linters, and the editor | Every repo, with the same number for the same topic |
-| 0110 to 0199 | The toolchain of this repo only, such as the tools of its language | This repo |
-| 0200 and up | Delivery, data, and the product | This repo |
+| 0110 | The language of this repo and all of its tools | This repo |
+| 0111 and up | The toolchain of a platform, delivery, data, and the product | The platform templates give each number its topic, and every repo uses the number for that topic only |
+
+A topic that no platform template numbers takes the next free number in its block.
 
 **Inside this repo, an ADR links only to other ADRs and to its sources.** A README or a guide moves, and the ADR outlives it.
 
@@ -125,7 +127,8 @@ An ADR is for the engineer who maintains the repo. The root `README.md` helps a 
 - A new deployable requires a decomposition force that the root `README.md` names and an ADR records.
 - Every ADR has a `Status`, a one-sentence `Decides` line, and the sections of `_template.md`.
 - One ADR settles one decision.
-- An ADR of the shared toolchain has a number from 0100 to 0109. An ADR of the own toolchain of a repo starts at 0110.
+- An ADR of the shared toolchain has a number from 0100 to 0109. The language ADR of a repo is 0110.
+- A number from 0111 up has the topic that the platform templates give it.
 - An ADR compares its options in a table with one column per decision driver, or says in one sentence why no alternative exists.
 - A claim in a comparison links to its source, or it is reasoning.
 - Inside this repo, an ADR links only to other ADRs and to its sources.

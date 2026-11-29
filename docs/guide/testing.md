@@ -31,7 +31,7 @@ If `just ci` passes on your machine, CI runs the same checks with the same tools
 
 ## Skip the push check
 
-Run `git push --no-verify` to push without the check. CI still runs it, per [ADR-0200](../adr/0200-delivery.md).
+Run `git push --no-verify` to push without the check. CI still runs it, per [ADR-0201](../adr/0201-delivery.md).
 
 ## Fix a failure
 

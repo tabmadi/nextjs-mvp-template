@@ -1,6 +1,6 @@
 # Deploy the app
 
-A provider runs the image of `flake.nix`, per [ADR-0200](../adr/0200-delivery.md). An operator runs each deploy. No workflow deploys.
+A provider runs the image of `flake.nix`, per [ADR-0201](../adr/0201-delivery.md). An operator runs each deploy. No workflow deploys.
 
 A project with `infra/` runs on its own host instead. It follows [Deploy your own host](#deploy-your-own-host).
 
@@ -24,7 +24,7 @@ The migrations run before the new image serves traffic. The old image runs again
 
 ## Run the image locally first
 
-Run `just image-up`. It loads the same image into Docker and starts it against the local PostgreSQL. This is the full tier of `local`, per [ADR-0200](../adr/0200-delivery.md).
+Run `just image-up`. It loads the same image into Docker and starts it against the local PostgreSQL. This is the full tier of `local`, per [ADR-0201](../adr/0201-delivery.md).
 
 ## Roll back
 
@@ -33,7 +33,7 @@ Run `just image-up`. It loads the same image into Docker and starts it against t
 
 ## Deploy your own host
 
-A project with `infra/` runs on one NixOS machine, per [ADR-0201](../adr/0201-self-hosted-mode.md).
+A project with `infra/` runs on one NixOS machine, per [ADR-0200](../adr/0200-self-hosted-mode.md).
 
 ### Before the first install
 

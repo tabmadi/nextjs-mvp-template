@@ -14,7 +14,7 @@ default:
 setup:
     nix develop --command bun install --frozen-lockfile
 
-# Run the app against the local database: the inner loop, per ADR-0200
+# Run the app against the local database: the inner loop, per ADR-0201
 dev: in-shell
     bun run next dev
 
