@@ -120,7 +120,6 @@
             pkgs.oxlint
             # pg_dump for the rollback test, per ADR-0300.
             pkgs.postgresql_19
-            pkgs.typescript-language-server
           ];
 
           # Next.js needs Node.js and the hoisted layout of a plain `bun install`.

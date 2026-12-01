@@ -84,7 +84,7 @@ This is the whole extraction plan. When a decomposition force applies, the domai
 
 ## Getting started
 
-Install [Nix](https://nixos.org/download) with flakes, and Docker for the local PostgreSQL. For the editor, also install [Zed](https://zed.dev) and [direnv](https://direnv.net) with nix-direnv.
+Install [Nix](https://nixos.org/download) with flakes, and Docker for the local PostgreSQL. For the editor, also install [Zed](https://zed.dev) with its `tsgo` extension, named TypeScript Language Server, and [direnv](https://direnv.net) with nix-direnv.
 
 ```bash
 nix develop                       # the pinned tools and the git hooks
