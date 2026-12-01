@@ -116,6 +116,10 @@
             nodejs
             pkgs.biome
             pkgs.dbmate
+            # The package includes tsgolint, which the type-aware rules need, per ADR-0110.
+            pkgs.oxlint
+            # pg_dump for the rollback test, per ADR-0300.
+            pkgs.postgresql_19
             pkgs.typescript-language-server
           ];
 
@@ -144,10 +148,11 @@
           checks = {
             build = app;
             inherit image;
-            lint-ts = check "lint-ts" [ pkgs.biome ] ''
+            lint-ts = check "lint-ts" [ pkgs.biome pkgs.oxlint pkgs.just ] ''
               node node_modules/next/dist/bin/next typegen
               biome ci ${biomeConfig} .
               node node_modules/typescript/bin/tsc --noEmit
+              IN_NIX_SHELL=1 just lint-types
             '';
             test =
               check "test" [ ]

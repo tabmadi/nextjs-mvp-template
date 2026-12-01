@@ -1,44 +1,22 @@
-import { apiError, idempotent, withApiCredential } from "@/server/http/api";
+import type { Note } from "@/server/db/schema";
+import { readRoute, writeRoute } from "@/server/http/contract";
+import { createNoteContract, listNotesContract } from "@/server/http/contracts";
 import { createNote, recentNotes } from "@/server/services/notes";
 
 // The notes of the organization of the credential, per ADR-0303.
 
-export const GET = withApiCredential(async (_request, actor) => {
-  const notes = await recentNotes(actor);
-  return Response.json({
-    data: notes.map((note) => ({
-      id: note.id,
-      title: note.title,
-      body: note.body,
-      createdAt: note.createdAt,
-    })),
-  });
-});
+function view({ id, title, body, createdAt }: Note) {
+  return { id, title, body, createdAt: createdAt.toISOString() };
+}
 
-export const POST = withApiCredential(async (request, actor) => {
-  const body = await request.text();
-  let input: unknown;
-  try {
-    input = JSON.parse(body);
-  } catch {
-    return apiError(400, "invalid_json", "The body is not JSON.");
-  }
-  const { title, body: text } = (input ?? {}) as { title?: unknown; body?: unknown };
-  return idempotent(request, actor, body, async () => {
-    const result = await createNote(actor, {
-      title: String(title ?? ""),
-      body: String(text ?? ""),
-    });
-    if (!result.ok) {
-      return {
-        status: 422,
-        body: { error: { code: "invalid_note", message: result.errors[0]?.message ?? "" } },
-      };
-    }
-    const { note } = result;
-    return {
-      status: 201,
-      body: { id: note.id, title: note.title, body: note.body, createdAt: note.createdAt },
-    };
+export const GET = readRoute(listNotesContract, async ({ actor, reply }) =>
+  reply(200, { data: (await recentNotes(actor)).map(view) }),
+);
+
+export const POST = writeRoute(createNoteContract, async ({ actor, input, db, reply }) => {
+  const result = await createNote(actor, input, db);
+  if (result.ok) return reply(201, view(result.note));
+  return reply(422, {
+    error: { code: "invalid_note", message: result.errors[0]?.message ?? "" },
   });
 });

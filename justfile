@@ -83,11 +83,16 @@ test-db: in-shell
     dbmate --env TEST_DATABASE_URL up
     NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --config vitest.database.config.ts
 
-# Biome, and the TypeScript compiler after the route types
+# Biome, the TypeScript compiler after the route types, and the type-aware rules of Oxlint, per ADR-0110
 lint-ts: in-shell
     bun run next typegen
     biome check --config-path .config .
     bun run tsc --noEmit
+    just lint-types
+
+# The type-aware rules of Oxlint. The memory limit and the ignore patterns keep it away from build output
+lint-types: in-shell
+    ulimit -v 8388608; oxlint --type-aware --threads=1 --config .config/oxlint.json --deny-warnings --ignore-pattern '**/node_modules/**' --ignore-pattern '**/.next/**' src tests
 
 # Prose, comments, and ADRs, per ADR-0001
 lint-prose: in-shell

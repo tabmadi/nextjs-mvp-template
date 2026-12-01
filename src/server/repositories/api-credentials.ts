@@ -71,46 +71,41 @@ export async function touchApiCredential(db: Database, id: string): Promise<void
     );
 }
 
-/** Claims an idempotency key. Returns the stored row when another request claimed it first. */
-export async function claimIdempotencyKey(
+export type IdempotencyScope = { organizationId: string; route: string; key: string };
+
+/** Locks a key until the transaction ends. Returns false when another transaction holds the lock. */
+export async function tryLockIdempotencyKey(
   db: Database,
-  organizationId: string,
-  key: string,
-  requestHash: string,
+  { organizationId, route, key }: IdempotencyScope,
+): Promise<boolean> {
+  const name = JSON.stringify([organizationId, route, key]);
+  const { rows } = await db.execute<{ locked: boolean }>(
+    sql`SELECT pg_try_advisory_xact_lock(hashtextextended(${name}, 0)) AS locked`,
+  );
+  return rows[0]?.locked === true;
+}
+
+export async function findIdempotentResponse(
+  db: Database,
+  { organizationId, route, key }: IdempotencyScope,
 ) {
-  const inserted = await db
-    .insert(idempotencyKeys)
-    .values({ organizationId, key, requestHash })
-    .onConflictDoNothing()
-    .returning({ key: idempotencyKeys.key });
-  if (inserted.length === 1) return { claimed: true as const };
   const [row] = await db
     .select()
     .from(idempotencyKeys)
-    .where(and(eq(idempotencyKeys.organizationId, organizationId), eq(idempotencyKeys.key, key)))
+    .where(
+      and(
+        eq(idempotencyKeys.organizationId, organizationId),
+        eq(idempotencyKeys.route, route),
+        eq(idempotencyKeys.key, key),
+      ),
+    )
     .limit(1);
-  return { claimed: false as const, row };
+  return row;
 }
 
 export async function storeIdempotentResponse(
   db: Database,
-  organizationId: string,
-  key: string,
-  statusCode: number,
-  response: unknown,
+  values: typeof idempotencyKeys.$inferInsert,
 ): Promise<void> {
-  await db
-    .update(idempotencyKeys)
-    .set({ statusCode, response })
-    .where(and(eq(idempotencyKeys.organizationId, organizationId), eq(idempotencyKeys.key, key)));
-}
-
-export async function releaseIdempotencyKey(
-  db: Database,
-  organizationId: string,
-  key: string,
-): Promise<void> {
-  await db
-    .delete(idempotencyKeys)
-    .where(and(eq(idempotencyKeys.organizationId, organizationId), eq(idempotencyKeys.key, key)));
+  await db.insert(idempotencyKeys).values(values);
 }

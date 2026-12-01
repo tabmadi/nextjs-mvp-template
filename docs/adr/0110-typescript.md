@@ -1,7 +1,7 @@
 # ADR-0110: TypeScript
 
 - **Status:** Accepted
-- **Decides:** Node.js runs Next.js and the tests, Bun only installs, Biome lints and formats, and bun2nix gives Nix the locked dependencies.
+- **Decides:** Node.js runs Next.js and the tests, Bun only installs, Biome lints and formats, Oxlint adds three type-aware rules, and bun2nix gives Nix the locked dependencies.
 
 ## Context
 
@@ -54,6 +54,21 @@ Sources:
 
 - [Biome domains](https://biomejs.dev/linter/domains/), [Oxlint v1.0 stable](https://oxc.rs/blog/2025-06-10-oxlint-stable), [Oxfmt beta](https://oxc.rs/blog/2026-02-24-oxfmt-beta).
 
+### The type-aware rules
+
+A query of Drizzle runs only when the code awaits it. A write without `await` saves nothing and raises no error, and the TypeScript compiler accepts it. Both linters received the same planted mistakes.
+
+| Option | Promises of the app | A Drizzle query without `await` | 4 Stable | Verdict |
+| --- | --- | --- | --- | --- |
+| Biome only, with its nursery rules | Found | Not found | No. Each rule is in the nursery group | Rejected. It misses the mistake that loses data |
+| typescript-eslint | Not tested | Not tested | Yes | Rejected on driver 3. It adds ESLint and its plugins |
+| **Oxlint with tsgolint, for three rules only** | **Found** | **Found** | **Yes. The package is in `nixpkgs`** | **Chosen. Biome keeps every other rule and the format** |
+
+Sources:
+
+- [Oxlint type-aware linting](https://oxc.rs/docs/guide/usage/linter/type-aware), [typescript-eslint](https://typescript-eslint.io/rules/no-floating-promises/).
+- The comparison is our own. It has no public source.
+
 ### The dependencies in Nix
 
 | Option | 5 Pinned | Verdict |
@@ -77,6 +92,8 @@ Biome is both the linter and the formatter, for TypeScript, JavaScript, and CSS.
 
 Biome reads a config in `.config/` only with `--config-path .config`, and only when the config excludes `.config` from its own files. Biome does not support this layout officially. If a release breaks it, the config moves back to the root.
 
+Oxlint runs three rules from `.config/oxlint.json`: floating promises, misused promises, and switches that miss a case. It reads only `src` and `tests`. It also ignores `node_modules` and `.next` at every depth, because a build in the Nix sandbox has no Git files to read ignore rules from. Type information for build output can use all the memory of a machine. So `just lint-types` uses one thread and limits each process to 8 GiB of address space.
+
 The `package.json` scripts only call the `just` recipes. A new command is a recipe in `justfile`, not a script.
 
 The build and the checks need the dependencies, and the Nix sandbox has no network. So `bun2nix` writes `bun.nix` from `bun.lock`, and a hook fails when they differ. The fonts come from the `geist` package, because `next/font/google` downloads them at build time.
@@ -96,6 +113,8 @@ Sources:
 
 ## Rules
 
+- Oxlint runs only type-aware rules that Biome does not hold. It runs only through `just lint-types`, with its ignore patterns and its memory limit. `(CI: lint-ts)`
+- A Drizzle query is awaited or returned. `(CI: lint-ts)`
 - Node.js runs Next.js and the tests. Bun only installs.
 - Vitest runs with at most two workers.
 - A Biome rule is disabled by name with a reason in `.config/biome.jsonc`. `(CI: lint-ts)`

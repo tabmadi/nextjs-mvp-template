@@ -1,7 +1,7 @@
 # ADR-0400: Frontend
 
 - **Status:** Accepted
-- **Decides:** Rendering strategy, data access from components, and the boundary at which a client component starts.
+- **Decides:** The framework, the rendering strategy, data access from components, and the boundary at which a client component starts.
 
 ## Context
 
@@ -12,8 +12,23 @@ The App Router renders on the server by default, and client interactivity is the
 1. **Little client code.** The browser gets only the code that needs browser state.
 2. **One path to data.** A page reads data through the services, with no second API layer of its own.
 3. **One styling system.** No stylesheet architecture to invent.
+4. **Safe changes.** A change by a person or an agent keeps authorization, validation, and locale correct.
 
 ## Considered options
+
+### Framework
+
+Our own trial built one small app three times in each framework. A new agent then changed each app. Hidden checks tested authorization, validation, conflicts, locales, and pages with JavaScript off. The rules for the decision were written before the trial. All twelve results passed every check, and apps with planted faults failed. Three runs for each framework cannot show a small difference.
+
+| Option | 1 Little client code | 2 One path to data | 4 Safe changes | Verdict |
+| --- | --- | --- | --- | --- |
+| TanStack Start | Client-first. A loader also runs in the browser | No. A page reaches a service only through a server function | No large difference in the trial | Rejected on drivers 1 and 2. The trial gave no reason to accept them |
+| **Next.js with the App Router** | **Yes. Server components are the default** | **Yes. A component calls a service** | **No large difference in the trial** | **Chosen** |
+
+Sources:
+
+- [Next.js App Router](https://nextjs.org/docs/app), [TanStack Start](https://tanstack.com/start/latest).
+- The trial is our own. It has no public source.
 
 ### Rendering and data
 
@@ -52,6 +67,8 @@ Styling is Tailwind utility classes. There is no CSS-in-JS and no second stylesh
 ## Consequences
 
 A deep `"use client"` means prop drilling where a context provider near the root would be shorter. This is the accepted trade: a shallow provider converts its subtree to client rendering.
+
+Each clean build gives the server actions new IDs. So a form that was open during a release can fail to submit until the reader reloads the page. This is accepted: a fixed key would put a secret in the Nix store.
 
 ## Rules
 

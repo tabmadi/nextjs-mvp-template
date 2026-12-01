@@ -170,13 +170,25 @@ export const idempotencyKeys = pgTable(
     organizationId: uuid("organization_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
+    route: text("route").notNull(),
     key: text("key").notNull(),
     requestHash: text("request_hash").notNull(),
-    statusCode: integer("status_code"),
-    response: jsonb("response"),
+    statusCode: integer("status_code").notNull(),
+    response: jsonb("response").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [primaryKey({ columns: [table.organizationId, table.key] })],
+  (table) => [primaryKey({ columns: [table.organizationId, table.route, table.key] })],
+);
+
+// The hits of each bucket in each fixed window.
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    bucket: text("bucket").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    hits: integer("hits").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.bucket, table.windowStart] })],
 );
 
 export type User = typeof users.$inferSelect;

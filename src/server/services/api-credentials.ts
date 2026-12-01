@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { getDb } from "../db/client";
+import { type Database, getDb, withTransaction } from "../db/client";
 import {
   API_CREDENTIAL_NAME_MAX,
   hashApiCredential,
@@ -73,53 +73,70 @@ export async function authenticateApiCredential(
 
 export type IdempotentResponse = { status: number; body: unknown };
 
-/**
- * Runs `operation` once for an `Idempotency-Key`. A retry with the same body gets the stored
- * response. A retry with another body, or while the first runs, gets an error response.
- */
-export async function runIdempotent(
-  organizationId: string,
-  key: string,
-  requestBody: string,
-  operation: () => Promise<IdempotentResponse>,
-): Promise<IdempotentResponse> {
-  const db = getDb();
-  const requestHash = createHash("sha256").update(requestBody).digest("hex");
-  const claim = await repo.claimIdempotencyKey(db, organizationId, key, requestHash);
-  if (!claim.claimed) {
-    const row = claim.row;
-    if (!row || row.requestHash !== requestHash) {
-      return {
-        status: 422,
-        body: {
-          error: {
-            code: "idempotency_key_reused",
-            message: "This Idempotency-Key was used with another request body.",
-          },
-        },
-      };
-    }
-    if (row.statusCode === null) {
-      return {
-        status: 409,
-        body: {
-          error: {
-            code: "request_in_progress",
-            message: "A request with this Idempotency-Key is still running. Retry later.",
-          },
-        },
-      };
-    }
-    return { status: row.statusCode, body: row.response };
+/** Carries a server error out of the transaction, so that its work rolls back. */
+class ServerErrorResponse extends Error {
+  constructor(readonly response: IdempotentResponse) {
+    super("The operation returned a server error.");
   }
+}
+
+function failure(status: number, code: string, message: string): IdempotentResponse {
+  return { status, body: { error: { code, message } } };
+}
+
+/** Runs a write in one transaction. A server error rolls its work back. */
+export async function runWrite(
+  operation: (db: Database) => Promise<IdempotentResponse>,
+): Promise<IdempotentResponse> {
   try {
-    const result = await operation();
-    // A server error is not stored, so a retry runs again.
-    if (result.status >= 500) await repo.releaseIdempotencyKey(db, organizationId, key);
-    else await repo.storeIdempotentResponse(db, organizationId, key, result.status, result.body);
-    return result;
+    return await withTransaction(async (db) => {
+      const result = await operation(db);
+      if (result.status >= 500) throw new ServerErrorResponse(result);
+      return result;
+    });
   } catch (error) {
-    await repo.releaseIdempotencyKey(db, organizationId, key);
+    if (error instanceof ServerErrorResponse) return error.response;
     throw error;
   }
+}
+
+/**
+ * Runs `operation` once for an `Idempotency-Key` on one route, per ADR-0303. The operation does all its
+ * database work on the given connection, because the work and its response commit together.
+ */
+export function runIdempotent(
+  scope: repo.IdempotencyScope,
+  requestBody: string,
+  operation: (db: Database) => Promise<IdempotentResponse>,
+): Promise<IdempotentResponse> {
+  const requestHash = createHash("sha256").update(requestBody).digest("hex");
+  return runWrite(async (db) => {
+    if (!(await repo.tryLockIdempotencyKey(db, scope))) {
+      return failure(
+        409,
+        "request_in_progress",
+        "A request with this Idempotency-Key is still running. Retry later.",
+      );
+    }
+    const stored = await repo.findIdempotentResponse(db, scope);
+    if (stored && stored.requestHash !== requestHash) {
+      return failure(
+        422,
+        "idempotency_key_reused",
+        "This Idempotency-Key was used with another request body.",
+      );
+    }
+    if (stored) return { status: stored.statusCode, body: stored.response };
+
+    const result = await operation(db);
+    if (result.status < 500) {
+      await repo.storeIdempotentResponse(db, {
+        ...scope,
+        requestHash,
+        statusCode: result.status,
+        response: result.body,
+      });
+    }
+    return result;
+  });
 }

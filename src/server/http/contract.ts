@@ -1,0 +1,69 @@
+import "server-only";
+
+import { z } from "zod";
+import type { Database } from "../db/client";
+import { type ApiActor, apiError, idempotent, withApiCredential } from "./api";
+
+/** One endpoint of the public API, per ADR-0303. It checks each request, filters each response, and writes the OpenAPI document. */
+export type Contract = {
+  method: "get" | "post" | "put" | "patch" | "delete";
+  path: `/api/v1/${string}`;
+  summary: string;
+  responses: Record<number, z.ZodType>;
+};
+export type WriteContract = Contract & { body: z.ZodType };
+
+export const errorBody = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+
+// Only `reply` makes a Reply, so a handler cannot send a body that the contract did not filter.
+const filtered = Symbol("filtered");
+type Reply = { status: number; body: unknown; readonly [filtered]: true };
+type ReplyFn<C extends Contract> = <S extends keyof C["responses"] & number>(
+  status: S,
+  body: z.input<C["responses"][S]>,
+) => Reply;
+
+function replyFor<C extends Contract>(contract: C): ReplyFn<C> {
+  return (status, body) => {
+    const schema = contract.responses[status];
+    if (!schema) throw new Error(`Status ${status} is not in the contract of ${contract.path}.`);
+    return { status, body: schema.parse(body), [filtered]: true };
+  };
+}
+
+export function readRoute<const C extends Contract>(
+  contract: C,
+  handler: (context: { actor: ApiActor; reply: ReplyFn<C> }) => Promise<Reply>,
+) {
+  return withApiCredential(async (_request, actor) => {
+    const { status, body } = await handler({ actor, reply: replyFor(contract) });
+    return Response.json(body, { status });
+  });
+}
+
+/** A write runs through `idempotent`, so its work and its filtered response commit together. */
+export function writeRoute<const C extends WriteContract>(
+  contract: C,
+  handler: (context: {
+    actor: ApiActor;
+    input: z.output<C["body"]>;
+    db: Database;
+    reply: ReplyFn<C>;
+  }) => Promise<Reply>,
+) {
+  return withApiCredential(async (request, actor) => {
+    const text = await request.text();
+    let json: unknown;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      return apiError(400, "invalid_json", "The body is not JSON.");
+    }
+    const parsed = contract.body.safeParse(json);
+    if (!parsed.success) return apiError(422, "invalid_request", z.prettifyError(parsed.error));
+    const input = parsed.data as z.output<C["body"]>;
+    return idempotent(request, actor, text, (db) =>
+      handler({ actor, input, db, reply: replyFor(contract) }),
+    );
+  });
+}

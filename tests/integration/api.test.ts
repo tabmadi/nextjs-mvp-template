@@ -1,7 +1,9 @@
 import { sql } from "drizzle-orm";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { GET, POST } from "@/app/api/v1/notes/route";
-import { getDb } from "@/server/db/client";
+import { type Database, getDb } from "@/server/db/client";
+import { notes } from "@/server/db/schema";
+import * as repo from "@/server/repositories/api-credentials";
 import {
   authenticateApiCredential,
   createApiCredential,
@@ -29,6 +31,19 @@ function request(method: string, secret: string | null, body?: unknown, key?: st
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+}
+
+async function noteScope(key: string) {
+  const { owner } = await credential();
+  return { organizationId: owner.organizationId, route: "POST /api/v1/notes", key };
+}
+
+function addNote(db: Database, organizationId: string) {
+  return db.insert(notes).values({ organizationId, title: "Title", body: "Text" });
+}
+
+function countNotes() {
+  return getDb().$count(notes);
 }
 
 describe("API credentials", () => {
@@ -71,8 +86,7 @@ describe("the notes API", () => {
     const again = await POST(request("POST", secret, { title: "Once", body: "Text" }, "key-1"));
     expect(again.status).toBe(201);
     expect(await again.json()).toEqual(await first.json());
-    const count = await getDb().execute(sql`SELECT count(*)::int AS n FROM notes`);
-    expect(count.rows).toEqual([{ n: 1 }]);
+    expect(await countNotes()).toBe(1);
   });
 
   test("API-005 an Idempotency-Key with another body gets 422", async () => {
@@ -84,34 +98,71 @@ describe("the notes API", () => {
   });
 
   test("API-006 a retry while the first request runs gets 409", async () => {
-    const { owner } = await credential();
+    const scope = await noteScope("key-3");
     let finish: () => void = () => undefined;
-    const running = runIdempotent(owner.organizationId, "key-3", "{}", async () => {
+    const started = Promise.withResolvers<void>();
+    const running = runIdempotent(scope, "{}", async () => {
+      started.resolve();
       await new Promise<void>((resolve) => {
         finish = resolve;
       });
       return { status: 201, body: {} };
     });
-    const retry = await runIdempotent(owner.organizationId, "key-3", "{}", async () => ({
-      status: 201,
-      body: {},
-    }));
-    expect(retry.status).toBe(409);
+    await started.promise;
+    const retry = await runIdempotent(scope, "{}", async () => ({ status: 201, body: {} }));
     finish();
     await running;
+    expect(retry.status).toBe(409);
   });
 
-  test("API-007 a server error is not stored, so a retry runs again", async () => {
-    const { owner } = await credential();
-    const failed = await runIdempotent(owner.organizationId, "key-4", "{}", async () => ({
-      status: 503,
-      body: {},
-    }));
+  test("API-007 a server error keeps no work and no response, so a retry runs again", async () => {
+    const scope = await noteScope("key-4");
+    const failed = await runIdempotent(scope, "{}", async (db) => {
+      await addNote(db, scope.organizationId);
+      return { status: 503, body: {} };
+    });
     expect(failed.status).toBe(503);
-    const retry = await runIdempotent(owner.organizationId, "key-4", "{}", async () => ({
+    expect(await countNotes()).toBe(0);
+    const retry = await runIdempotent(scope, "{}", async () => ({
       status: 201,
       body: { ok: true },
     }));
     expect(retry).toEqual({ status: 201, body: { ok: true } });
+  });
+
+  test("API-008 work whose response is not saved rolls back, so a retry does it once", async () => {
+    const scope = await noteScope("key-5");
+    const operation = async (db: Database) => {
+      await addNote(db, scope.organizationId);
+      return { status: 201, body: {} };
+    };
+    const store = vi
+      .spyOn(repo, "storeIdempotentResponse")
+      .mockRejectedValueOnce(new Error("connection lost"));
+    await expect(runIdempotent(scope, "{}", operation)).rejects.toThrow("connection lost");
+    store.mockRestore();
+    expect(await countNotes()).toBe(0);
+    expect((await runIdempotent(scope, "{}", operation)).status).toBe(201);
+    expect(await countNotes()).toBe(1);
+  });
+
+  test("API-004 parallel requests with one Idempotency-Key do the work once", async () => {
+    const { secret } = await credential();
+    const send = () => POST(request("POST", secret, { title: "Once", body: "Text" }, "key-6"));
+    const statuses = (await Promise.all(Array.from({ length: 8 }, send))).map((r) => r.status);
+    expect(statuses.filter((status) => status !== 201 && status !== 409)).toEqual([]);
+    expect(statuses).toContain(201);
+    expect(await countNotes()).toBe(1);
+  });
+
+  test("API-009 one Idempotency-Key on two routes is two writes", async () => {
+    const scope = await noteScope("key-7");
+    const operation = async (db: Database) => {
+      await addNote(db, scope.organizationId);
+      return { status: 201, body: {} };
+    };
+    await runIdempotent(scope, "{}", operation);
+    await runIdempotent({ ...scope, route: "POST /api/v1/other" }, "{}", operation);
+    expect(await countNotes()).toBe(2);
   });
 });

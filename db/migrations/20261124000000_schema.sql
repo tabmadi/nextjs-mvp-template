@@ -113,12 +113,13 @@ CREATE INDEX api_credentials_organization_id_idx ON api_credentials (organizatio
 
 CREATE TABLE idempotency_keys (
     organization_id uuid        NOT NULL REFERENCES organizations (id) ON DELETE CASCADE,
+    route           text        NOT NULL,
     key             text        NOT NULL,
     request_hash    text        NOT NULL,
-    status_code     integer,
-    response        jsonb,
+    status_code     integer     NOT NULL,
+    response        jsonb       NOT NULL,
     created_at      timestamptz NOT NULL DEFAULT now(),
-    PRIMARY KEY (organization_id, key)
+    PRIMARY KEY (organization_id, route, key)
 );
 
 -- One row counts the hits of one bucket in one fixed window.
