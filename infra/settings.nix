@@ -16,6 +16,12 @@
     repo1-type = "posix";
     repo1-path = "/var/lib/pgbackrest";
   };
+  # The internal ranges that the host and the guests reach at the `internal` and `airgap` levels of infra/egress.nix,
+  # and the resolvers in them. The SMTP server and an S3 repository of a closed site are in these ranges too.
+  closed = {
+    ranges = [ ];
+    dns = [ ];
+  };
   # The SMTP server of the alert mail. The receiver and the password are files in infra/secrets/.
   alerts = {
     smarthost = "smtp.example.com:587";

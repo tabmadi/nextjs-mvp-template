@@ -21,7 +21,10 @@ let
   };
 in
 {
-  imports = [ "${modulesPath}/installer/scan/not-detected.nix" ];
+  imports = [
+    "${modulesPath}/installer/scan/not-detected.nix"
+    ./closed.nix
+  ];
 
   system.stateVersion = "26.05";
 

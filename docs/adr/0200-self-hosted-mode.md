@@ -51,6 +51,12 @@ The host forwards ports 80 and 443 to the app guest. Caddy gets a certificate fo
 
 `infra/settings.nix` holds the values of one host: its name, its disk, its address, its site, and the admin keys. `infra/disk.nix` holds the layout of the disk, which boots by BIOS and by UEFI.
 
+### The closed network
+
+The `level` of `infra/egress.nix` also sets the network. At `internal` and `airgap`, `infra/closed.nix` drops each new outbound connection of the host and its guests. Only the ranges of `closed` in `infra/settings.nix` stay open. Inbound traffic and its replies still pass.
+
+The SMTP server, the resolvers, and an S3 repository of a closed site are in those ranges. Caddy cannot get a public certificate there. Set `site` to an `http://` address, and end TLS at a proxy of the site.
+
 ### The secrets
 
 The host holds each secret as a file in `/var/lib/secrets`, readable by root only. The microVM host copies each file into a read-only share of its guest at each start, so no secret enters the Nix store.
@@ -107,6 +113,7 @@ The `disko` input is in `flake.nix` in both modes. A project on a provider never
 
 - A project has the self-hosted mode only when it has the `infra/` folder. `flake.nix` loads `infra/flake-module.nix` only when it exists.
 - The host imports the tabkit modules `server` and `microvm-host`. A connection between guests is a `flows` entry, never a rule by hand.
+- At the `internal` and `airgap` levels, the host and its guests open a connection only to the ranges of `closed`. `(CI: ci)`
 - A secret is a file in `/var/lib/secrets` on the host, never in git or in the Nix store.
 - pgBackRest archives the WAL and takes a nightly full backup. A host that holds real data keeps the repository in a bucket in another location.
 - Every alert names a runbook in `docs/guide/runbooks/`.

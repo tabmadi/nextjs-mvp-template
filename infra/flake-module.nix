@@ -56,6 +56,13 @@ in
         pkgs.nixos-anywhere
       ];
 
+      # At the closed levels, the host and its guests reach only the listed ranges.
+      checks = lib.optionalAttrs (system == "x86_64-linux") {
+        closed-network = inputs.nixos.legacyPackages.${system}.testers.runNixOSTest (
+          import ./test-closed.nix { inherit inputs; }
+        );
+      };
+
       # The full tier of the self-hosted mode: the host in QEMU, with local secrets and an empty database.
       packages = lib.optionalAttrs (system == "x86_64-linux") {
         full-tier = import ./full-tier.nix {
