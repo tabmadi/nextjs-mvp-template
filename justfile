@@ -14,7 +14,7 @@ default:
 setup:
     nix develop --command bun install --frozen-lockfile
 
-# Run the app against the local database: the inner loop, per ADR-0201
+# Run the app against the local database: the inner loop, per ADR-0212
 dev: in-shell
     bun run next dev
 
@@ -146,6 +146,18 @@ labels: in-shell
 
 # Write the files that follow a dependency change, per ADR-0102
 deps-sync: bun-nix
+
+# Pin the template that this repo came from to one commit, per ADR-0102
+template-pin rev: in-shell
+    tabkit-template pin {{ rev }}
+
+# List each shared file that differs from the pinned template, per ADR-0102
+template-drift: in-shell
+    tabkit-template drift
+
+# Copy each shared file that differs from the pinned template, per ADR-0102
+template-sync: in-shell
+    tabkit-template sync
 
 [private]
 in-shell:

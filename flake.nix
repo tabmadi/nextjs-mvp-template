@@ -1,4 +1,4 @@
-# The toolchain, the git hooks, the app, its image, and the checks, per ADR-0100, ADR-0110, ADR-0200, and ADR-0201.
+# The toolchain, the git hooks, the app, its image, and the checks, per ADR-0100, ADR-0110, ADR-0211, and ADR-0212.
 # The tabkit module holds every shared part, and this file adds the parts of the app.
 {
   description = "A Next.js modular monolith for one product, one deployable, and one team";
@@ -13,12 +13,17 @@
     };
     # A new version is a new tag here.
     tabkit = {
-      url = "github:tabmadi/tabkit/v0.30.0";
+      url = "github:tabmadi/tabkit/v0.31.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.nixos-stable.follows = "nixos";
     };
-    # The disk layout of the self-hosted mode, per ADR-0200. A project on a provider never fetches it.
+    # The template that this repo came from, per ADR-0102. It is not a flake, and flake.lock pins its commit.
+    template = {
+      url = "github:tabmadi/nextjs-mvp-template";
+      flake = false;
+    };
+    # The disk layout of the self-hosted mode, per ADR-0211. A project on a provider never fetches it.
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -35,7 +40,7 @@
         tabkit.flakeModules.bun
       ]
       ++ inputs.nixpkgs.lib.optional (builtins.pathExists ./template/scope.nix) ./template/scope.nix
-      # The self-hosted mode of ADR-0200 adds the host, its deploy, and its full tier. A project on a provider has no infra/.
+      # The self-hosted mode of ADR-0211 adds the host, its deploy, and its full tier. A project on a provider has no infra/.
       ++ inputs.nixpkgs.lib.optional (builtins.pathExists ./infra/flake-module.nix) ./infra/flake-module.nix;
 
       perSystem =
@@ -76,7 +81,7 @@
             }
           );
 
-          # The image that every provider runs, per ADR-0201. It runs as a user without privileges.
+          # The image that every provider runs, per ADR-0212. It runs as a user without privileges.
           image = pkgs.dockerTools.buildLayeredImage {
             name = "app";
             tag = "latest";

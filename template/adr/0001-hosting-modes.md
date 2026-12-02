@@ -35,7 +35,7 @@ Sources:
 | Answer | `nix flake new -t` | `just init` | Keeps |
 | --- | --- | --- | --- |
 | `managed`, the default | `github:tabmadi/nextjs-mvp-template` | `just init managed` | No `infra/`. A provider runs the image |
-| `self-hosted` | `github:tabmadi/nextjs-mvp-template#self-hosted` | `just init self-hosted` | `infra/`, the host on NixOS of ADR-0200 |
+| `self-hosted` | `github:tabmadi/nextjs-mvp-template#self-hosted` | `just init self-hosted` | `infra/`, the host on NixOS of ADR-0211 |
 
 `template/scope.nix` sets both outputs through the `exclude` and `variants` options of the template module of tabkit. `flake.nix` loads `infra/flake-module.nix` only when it exists, so the rest of a project is the same in both modes.
 
@@ -43,7 +43,7 @@ Sources:
 
 ## Consequences
 
-The project ADRs describe both modes. ADR-0200 holds the self-hosted mode, and it states that a project without `infra/` runs on a provider.
+The project ADRs describe both modes. ADR-0211 holds the self-hosted mode, and it states that a project without `infra/` runs on a provider.
 
 A change to `infra/` reaches only new projects in the self-hosted mode, and the projects that update from the template.
 

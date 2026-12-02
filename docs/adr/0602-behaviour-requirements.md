@@ -100,11 +100,13 @@ Behaviour with no test cannot be written down. A rule that the team knows but ha
 
 ## Rules
 
-- What a module of the app does is written in `docs/requirements/<module>.md`.
+- Behaviour lives in a `requirements.md` beside its code, or in a file under `docs/requirements/`. Behaviour across parts lives in `docs/requirements/`. `(CI: lint-prose)`
 - A requirement is one table row: its ID, then one EARS sentence in the present tense. `(CI: lint-prose)`
 - Each requirements file declares one prefix of two to four capital letters, and no two files share it. `(CI: lint-prose)`
 - An ID is the prefix, a hyphen, and three digits, and it is unique in the repo. `(CI: lint-prose)`
 - An ID names one meaning. A requirement whose meaning changes gets a new ID, and a retired ID is not used again.
-- Every requirement has a test that cites its ID at the start of the test name, and every cited ID exists. `(CI: lint-prose)`
+- Every requirement has a test that cites its ID in the test name, and every cited ID exists. `(CI: lint-prose)`
 - A requirement states observable behaviour. It does not restate the shape of the data or the reason of an ADR.
-- A pull request that changes behaviour changes the requirements file, the tests, and the code together.
+- A pull request that changes behaviour changes the requirements, the tests, and the code together. No proposal, plan, or task file is committed.
+- In this app, each module keeps its requirements in `docs/requirements/<module>.md`.
+- In this app, the ID starts the name of each test that cites it.

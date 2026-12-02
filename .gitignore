@@ -64,7 +64,7 @@ GEMINI.md
 .aider*
 .github/copilot-instructions.md
 
-# The secrets of the self-hosted mode, which only the host holds, per ADR-0200
+# The secrets of the self-hosted mode, which only the host holds, per ADR-0211
 /infra/secrets/
 
 # Environment variable files

@@ -1,4 +1,4 @@
-# The recipes of the self-hosted mode, per ADR-0200. The root justfile imports this file only when infra/ exists.
+# The recipes of the self-hosted mode, per ADR-0211. The root justfile imports this file only when infra/ exists.
 
 # Run the full tier: the host in QEMU, with local secrets and an empty database
 full-tier:

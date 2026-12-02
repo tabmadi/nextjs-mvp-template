@@ -1,4 +1,4 @@
-# ADR-0200: Self-hosted mode
+# ADR-0211: Self-hosted mode
 
 - **Status:** Accepted
 - **Decides:** A project with `infra/` runs the app and the database in two microVMs on one owned NixOS machine, with an automatic rollback.
@@ -7,7 +7,7 @@
 
 [ADR-0000](0000-foundations.md) puts this repo on a managed provider. Some products must run on a machine that they own, for cost, for data residency, or because a customer asks for it. The app, the data, and the decisions of the product stay the same. Only the delivery differs.
 
-A project has the self-hosted mode when it has the `infra/` folder. A project without `infra/` runs on a provider, per [ADR-0201](0201-delivery.md).
+A project has the self-hosted mode when it has the `infra/` folder. A project without `infra/` runs on a provider, per [ADR-0212](0212-delivery.md).
 
 One machine without an orchestrator is the limit of this mode. A product that needs more than one machine, or Kubernetes, has a decomposition or availability force, and outgrows this repo.
 
@@ -70,7 +70,7 @@ The local copies live in `infra/secrets/`, which git ignores. `just host-secrets
 
 ### The migrations
 
-The unit `app-migrate` in the app guest runs `dbmate up` before the app starts. It runs once for each start of the app, and only one app runs. So the migrations run as an explicit step before the new app serves traffic, per [ADR-0201](0201-delivery.md).
+The unit `app-migrate` in the app guest runs `dbmate up` before the app starts. It runs once for each start of the app, and only one app runs. So the migrations run as an explicit step before the new app serves traffic, per [ADR-0212](0212-delivery.md).
 
 ### The deploy
 
@@ -96,7 +96,7 @@ The `app` guest runs Prometheus and Alertmanager on the tabkit `monitoring` modu
 
 | Tier | Recipe | Runs |
 | --- | --- | --- |
-| Inner loop | `just db-up`, then `just dev` | The same as on a provider, per [ADR-0201](0201-delivery.md) |
+| Inner loop | `just db-up`, then `just dev` | The same as on a provider, per [ADR-0212](0212-delivery.md) |
 | Full tier | `just full-tier` | The host in QEMU with its two guests, local secrets, and an empty database. A client checks that the app serves and that the migrations ran. The host takes a backup, restores it, and scrapes every exporter |
 
 The full tier needs KVM. It is not a step of `just ci`, because CI must finish in under ten minutes. `just ci` builds the host and runs the checks of deploy-rs.

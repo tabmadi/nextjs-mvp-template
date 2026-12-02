@@ -1,4 +1,4 @@
-# The database guest, per ADR-0200: PostgreSQL on the tabkit module, which accepts only the app guest with a
+# The database guest, per ADR-0211: PostgreSQL on the tabkit module, which accepts only the app guest with a
 # password, and pgBackRest, which archives the WAL and takes a nightly full backup.
 {
   net,

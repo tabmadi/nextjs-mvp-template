@@ -2,7 +2,7 @@
 
 - **Prefix:** API
 
-What the public API does, per [ADR-0602](../adr/0602-behaviour-requirements.md) and [ADR-0303](../adr/0303-public-api.md).
+What the public API does, per [ADR-0602](../adr/0602-behaviour-requirements.md) and [ADR-0303](../adr/0303-api-contracts-and-lifecycle.md).
 
 | ID | Requirement |
 | --- | --- |

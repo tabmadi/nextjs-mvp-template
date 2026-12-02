@@ -82,6 +82,8 @@ Sources:
 
 ## Decision
 
+TypeScript is the language of the repo, so no other language is compared, and TypeScript has no runner-up, per [ADR-0002](0002-tool-adoption.md).
+
 Node.js runs Next.js in development, in the build, and in production. Vitest runs the tests on Node.js, with at most two workers. Bun only installs the dependencies. The dev shell takes Bun from tabkit and `nodejs_26` from `nixpkgs`, and `packageManager` in `package.json` names the same Bun version.
 
 Biome is both the linter and the formatter, for TypeScript, JavaScript, and CSS. Its `next` and `react` domains cover the rules of the framework. dprint keeps JSON, per [ADR-0104](0104-formatters-and-linters.md).

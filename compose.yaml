@@ -1,4 +1,4 @@
-# Local services, per ADR-0201. `just image` loads the image that production runs, and `app` runs it.
+# Local services, per ADR-0212. `just image` loads the image that production runs, and `app` runs it.
 
 services:
   app:

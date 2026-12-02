@@ -1,4 +1,4 @@
-# The closed network, per ADR-0200. At the `internal` and `airgap` levels, the host and its guests open a connection
+# The closed network, per ADR-0211. At the `internal` and `airgap` levels, the host and its guests open a connection
 # only to the ranges of `settings.closed`. A reply, such as SSH or a published port, always passes.
 {
   config,

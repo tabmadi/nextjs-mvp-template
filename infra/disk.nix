@@ -1,4 +1,4 @@
-# The disk of the host, per ADR-0200. disko erases and partitions it when nixos-anywhere installs the host. The
+# The disk of the host, per ADR-0211. disko erases and partitions it when nixos-anywhere installs the host. The
 # disk boots by BIOS and by UEFI, so one layout fits most servers.
 { settings, ... }:
 {

@@ -1,6 +1,6 @@
 # Restore the database
 
-pgBackRest archives the WAL of PostgreSQL and takes a full backup each night, per [ADR-0200](../adr/0200-self-hosted-mode.md). This guide checks the backups, rehearses a restore, and restores a lost database.
+pgBackRest archives the WAL of PostgreSQL and takes a full backup each night, per [ADR-0211](../adr/0211-self-hosted-mode.md). This guide checks the backups, rehearses a restore, and restores a lost database.
 
 Every command runs on the `db` guest: `ssh root@10.20.0.20 -J root@<address>`. `pgbackrest-env` loads the settings of an S3 repository and runs the command as `postgres`.
 

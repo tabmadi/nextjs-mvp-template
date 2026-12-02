@@ -95,7 +95,7 @@ just db-migrate
 just dev                          # the inner loop
 ```
 
-`just check` is the gate: lint, test, and build. Run it before you finish a change. `just ci` runs exactly what CI runs, and the `pre-push` hook runs it, per [the testing guide](docs/guide/testing.md). `just image-up` runs the production image locally, which is the full tier of ADR-0201.
+`just check` is the gate: lint, test, and build. Run it before you finish a change. `just ci` runs exactly what CI runs, and the `pre-push` hook runs it, per [the testing guide](docs/guide/testing.md). `just image-up` runs the production image locally, which is the full tier of ADR-0212.
 
 ---
 
@@ -112,26 +112,27 @@ Then follow these steps:
 1. In the new folder, run `git init` and `git add -A`. A flake sees only the files that git tracks.
 2. Change `name` in `package.json` to your own.
 3. Run `nix develop`. It downloads the tools and installs the git hooks.
-4. Run `just setup`. It installs the locked dependencies.
-5. Replace the sample `notes` module with your own modules.
-6. Rewrite this README for the project.
-7. Update the contacts in `.github/SECURITY.md` and the copyright line in `LICENSE`.
-8. Delete the line that starts with `A new copy` from `AGENTS.md`.
-9. Set the squash merge message to the pull request title, with no body, and turn off the other merge styles:
+4. Pin the template version of the copy with the command that `nix flake new` printed: `just template-pin <commit>`. ADR-0102 describes how a later template version reaches the project.
+5. Run `just setup`. It installs the locked dependencies.
+6. Replace the sample `notes` module with your own modules.
+7. Rewrite this README for the project.
+8. Update the contacts in `.github/SECURITY.md` and the copyright line in `LICENSE`.
+9. Delete the line that starts with `A new copy` from `AGENTS.md`.
+10. Set the squash merge message to the pull request title, with no body, and turn off the other merge styles:
 
-   ```bash
-   gh api -X PATCH repos/OWNER/REPO -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=BLANK -F allow_merge_commit=false -F allow_rebase_merge=false
-   ```
+    ```bash
+    gh api -X PATCH repos/OWNER/REPO -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=BLANK -F allow_merge_commit=false -F allow_rebase_merge=false
+    ```
 
-10. Add a `RENOVATE_TOKEN` repository secret. The `renovate` workflow uses it to open update pull requests.
-11. For the `self-hosted` output, follow `infra/README.md` to set the host, its secrets, and its first install.
+11. Add a `RENOVATE_TOKEN` repository secret. The `renovate` workflow uses it to open update pull requests.
+12. For the `self-hosted` output, follow `infra/README.md` to set the host, its secrets, and its first install.
 
 ### With the GitHub template button
 
 The button copies every file, the `template/` folder included. Its first commit, `Initial commit`, is not a Conventional Commit.
 
 1. Clone the new repository, and run `nix develop` in it.
-2. Run `just init`. Choose `managed` or `self-hosted`. It removes the `template/` folder and the `A new copy` line of `AGENTS.md`.
+2. Run `just init`. It pins the template commit that the copy came from. Choose `managed` or `self-hosted`. It removes the `template/` folder and the `A new copy` line of `AGENTS.md`.
 3. Replace the first commit of GitHub. This is safe before anyone else clones the repository:
 
    ```bash
@@ -140,7 +141,7 @@ The button copies every file, the `template/` folder included. Its first commit,
    git push --force-with-lease
    ```
 
-4. Follow the steps above from step 2, and skip the step on `AGENTS.md`. Your repository already has git.
+4. Follow the steps above from step 2, and skip the steps on the pin and on `AGENTS.md`. Your repository already has git.
 
 ---
 

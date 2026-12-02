@@ -1,6 +1,6 @@
 # Runbooks
 
-One runbook for each alert of the self-hosted mode, per [ADR-0200](../../adr/0200-self-hosted-mode.md). Each alert names its runbook in its `runbook` annotation.
+One runbook for each alert of the self-hosted mode, per [ADR-0211](../../adr/0211-self-hosted-mode.md). Each alert names its runbook in its `runbook` annotation.
 
 | Runbook | Alerts |
 | --- | --- |

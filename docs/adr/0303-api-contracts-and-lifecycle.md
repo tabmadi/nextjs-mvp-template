@@ -48,7 +48,7 @@ Sources:
 
 Each endpoint has a contract in `src/server/http/contracts.ts`: its method, its path, the Zod schema of its body, and the Zod schema of each response. `readRoute` and `writeRoute` of `src/server/http/contract.ts` run it. They check the request and filter the response. Only their `reply` function makes a response, and it removes each field that the schema does not name. A write filters its response before it stores the response. A response that does not match its schema gives a 500 and rolls back the work.
 
-A contract checks the shape of a request. A business rule stays in the domain, per [ADR-0300](0300-data-and-domain.md). `GET /api/v1/openapi.json` returns the OpenAPI document of every contract, and it needs a credential.
+A contract checks the shape of a request. A business rule stays in the domain, per [ADR-0300](0300-data.md). `GET /api/v1/openapi.json` returns the OpenAPI document of every contract, and it needs a credential.
 
 Both helpers wrap the handler in `withApiCredential` of `src/server/http/api.ts`. The wrapper reads `Authorization: Bearer sk_...`, finds the active credential, and applies a limit of 300 requests a minute to each credential. A credential acts as a member of its organization, so it reads and writes data but never manages the organization.
 

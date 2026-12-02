@@ -1,4 +1,4 @@
-# The test of the closed network, per ADR-0200. A guest behind the host and the host itself reach only a listed range.
+# The test of the closed network, per ADR-0211. A guest behind the host and the host itself reach only a listed range.
 # An open host with the same network proves that the rules of infra/closed.nix make the difference.
 { inputs }:
 { lib, pkgs, ... }:

@@ -17,7 +17,7 @@ Every text you write in this repo follows the Simple English profile in [ADR-000
 - Use only these punctuation marks in prose: period, comma, colon, and the possessive apostrophe.
 - Do not use an em dash, en dash, semicolon, parentheses, `?`, `!`, ellipsis, quote marks, `&`, or `/` for `or`. Use backticks for literal text.
 - Do not use `e.g.`, `i.e.`, `etc.`, or contractions such as `don't`.
-- Write a citation into the sentence: `..., per [ADR-0300](docs/adr/0300-data-and-domain.md).` Do not put it in parentheses.
+- Write a citation into the sentence: `..., per [ADR-0300](docs/adr/0300-data.md).` Do not put it in parentheses.
 
 No task checks these rules. Read your text against the profile before you finish.
 
@@ -36,8 +36,8 @@ If a `template/` folder exists, read `template/AGENTS.md` before anything else.
 | Changing | Load | Then check |
 | --- | --- | --- |
 | A route, page, or component | [0400](docs/adr/0400-frontend.md) | `just lint-ts` |
-| Business logic | [0300](docs/adr/0300-data-and-domain.md). The `src/server/domain` rule is the load-bearing one | `just test` |
-| The schema, a migration, a repository, or a service | [0300](docs/adr/0300-data-and-domain.md) | `just db-migrate`, `just test-db` |
+| Business logic | [0300](docs/adr/0300-data.md). The `src/server/domain` rule is the load-bearing one | `just test` |
+| The schema, a migration, a repository, or a service | [0300](docs/adr/0300-data.md) | `just db-migrate`, `just test-db` |
 | Any user-facing copy | the Simple English profile in [0001](docs/adr/0001-documentation-conventions.md#simple-english) | `just lint-ts` |
 | What the app does | [0602](docs/adr/0602-behaviour-requirements.md), then the file of the module in `docs/requirements/` | `just lint-prose`, `just test` |
 | A document, an ADR, or a comment | [0001](docs/adr/0001-documentation-conventions.md) with its Simple English profile, and `_template.md` for a new ADR | `just lint-md` |

@@ -67,7 +67,7 @@ The banned marks have a standard replacement:
 | --- | --- |
 | An em dash or a semicolon that joins two clauses | two sentences, or a colon when the second part explains the first |
 | An em dash or parentheses around an aside | a separate sentence, or delete the aside |
-| A citation in parentheses, `(ADR-0300)` | a link in the sentence: `[ADR-0300](0300-data-and-domain.md) sets the rule.` or `Row types are inferred, per [ADR-0300](0300-data-and-domain.md).` |
+| A citation in parentheses, `(ADR-0300)` | a link in the sentence: `[ADR-0300](0300-data.md) sets the rule.` or `Row types are inferred, per [ADR-0300](0300-data.md).` |
 | An en dash in a number range | `1 to 5` |
 | A question | the answer, as a statement |
 | Quote marks around literal text | backticks. Emphasis uses bold or italics |
@@ -198,7 +198,6 @@ No task checks the profile, the banned constructs, or the comment rules. A docum
 - A number is stated only if doubling it would change the decision. Any other count becomes a link to its registry.
 - No committed file links to an untracked one.
 - A decision lives in `docs/adr/`, a procedure in `docs/guide/`, a lookup in `docs/reference/`, and a product decision in `docs/product/`.
-- Behaviour lives in `docs/requirements/`, as one EARS sentence with an ID for each row, and a test cites each ID. `(CI: lint-prose)`
 - Markdown is not hard-wrapped: one line per paragraph, list item, or table row.
 - Tables are compact, never padded: one space inside each pipe and a bare `---` delimiter. `(CI: lint-md)`
 - Markdown passes `rumdl`. `(CI: lint-md)`

@@ -152,7 +152,7 @@ Every permission decision is one call:
 allowed(actor, action, resource): boolean
 ```
 
-`allowed` lives in `src/server/domain/`. It is a pure function, per [ADR-0300](0300-data-and-domain.md). Its inputs are the actor with its membership, an action name, and the resource with its organization. Role checks happen inside `allowed` and nowhere else.
+`allowed` lives in `src/server/domain/`. It is a pure function, per [ADR-0300](0300-data.md). Its inputs are the actor with its membership, an action name, and the resource with its organization. Role checks happen inside `allowed` and nowhere else.
 
 The notes example calls `allowed` before every read and write.
 

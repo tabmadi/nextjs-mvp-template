@@ -1,4 +1,4 @@
-# The full tier of the self-hosted mode, per ADR-0200. The host runs in QEMU with its two guests nested, local
+# The full tier of the self-hosted mode, per ADR-0211. The host runs in QEMU with its two guests nested, local
 # secrets, and an empty database. A client beyond the host checks that the app migrated the database and serves.
 # The host also takes a backup, restores it into a scratch folder, and scrapes every exporter.
 { pkgs, modules }:
