@@ -12,7 +12,7 @@ The tier is the exit cost: **1** is months, and it can touch user data. **2** is
 | TypeScript | the language | [0110](../adr/0110-typescript.md) | Apache-2.0 | Microsoft | none | any other language |
 | Node.js | the runtime | [0110](../adr/0110-typescript.md) | MIT | OpenJS Foundation | none | Bun, Deno |
 | Next.js | the web framework | [0400](../adr/0400-frontend.md) | MIT | Vercel | none | TanStack Start |
-| PostgreSQL | the database | [0300](../adr/0300-data.md) | PostgreSQL | PostgreSQL Global Development Group | none | none recorded |
+| PostgreSQL | the database | [0300](../adr/0300-data.md) | PostgreSQL | PostgreSQL Global Development Group | MySQL | SQLite, MySQL, MariaDB |
 | Drizzle | the data access | [0300](../adr/0300-data.md) | Apache-2.0 | Drizzle Team | none | Prisma, Kysely, `pg` with raw SQL |
 | Better Auth | sign-in and sessions | [0304](../adr/0304-identity-and-authorization.md) | MIT | Better Auth | none | Auth.js, Lucia, Clerk, Auth0, sessions written by hand |
 
