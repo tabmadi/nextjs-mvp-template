@@ -68,7 +68,7 @@ pkgs.testers.runNixOSTest {
     with subtest("The app migrated the empty database"):
         query = "SELECT count(*) FROM schema_migrations"
         count = host.succeed(f"{ssh} root@10.20.0.20 \"runuser -u postgres -- psql -d app -tAc '{query}'\"").strip()
-        expected = "${toString (builtins.length (builtins.attrNames (builtins.readDir ../db/migrations)))}"
+        expected = "${toString (builtins.length (builtins.attrNames (builtins.readDir ../../db/migrations)))}"
         assert count == expected, count
 
     db = f"{ssh} root@10.20.0.20"

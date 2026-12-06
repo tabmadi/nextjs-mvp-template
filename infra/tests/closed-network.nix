@@ -20,7 +20,7 @@ let
     imports = [
       inputs.tabkit.nixosModules.egress
       inputs.tabkit.nixosModules.microvm-host
-      ./closed.nix
+      ../closed.nix
     ];
     _module.args.settings.closed = {
       ranges = [ "198.51.100.128/25" ];
