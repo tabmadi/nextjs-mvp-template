@@ -71,7 +71,7 @@ in
     enable = true;
     environment = "prod";
     environmentFile = "/run/host-secrets/alerts.env";
-    ruleFiles = [ ../../config/monitoring/alerts.yml ];
+    ruleFiles = [ ../alerts.yml ];
     mail = {
       inherit (settings.alerts) smarthost from requireTls;
       authUsername = settings.alerts.username;

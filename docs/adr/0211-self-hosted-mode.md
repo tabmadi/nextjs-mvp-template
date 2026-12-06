@@ -90,7 +90,7 @@ The `db` guest runs PostgreSQL on the tabkit `postgres` module. pgBackRest archi
 
 The default folder keeps the backups on the same machine, so they do not survive the loss of the host. A host that holds real data sets an S3 bucket in another location.
 
-The `app` guest runs Prometheus and Alertmanager on the tabkit `monitoring` module. Prometheus scrapes the node exporters of the host and both guests, and the PostgreSQL exporter. Alertmanager mails each alert through the SMTP server of `alerts` in `infra/settings.nix`, to `ALERT_EMAIL_TO` of `infra/secrets/alerts.env`. Each alert names its runbook in `docs/guide/runbooks/`.
+The `app` guest runs Prometheus and Alertmanager on the tabkit `monitoring` module. Prometheus scrapes the node exporters of the host and both guests, and the PostgreSQL exporter. Alertmanager mails each alert through the SMTP server of `alerts` in `infra/settings.nix`, to `ALERT_EMAIL_TO` of `infra/secrets/alerts.env`. `infra/alerts.yml` holds the alerts of the database, and each alert names its runbook in `docs/guide/runbooks/`.
 
 ### The local tiers
 

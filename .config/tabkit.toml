@@ -6,4 +6,4 @@ cite = "ADR-0300"
 # Every alert names a runbook that exists, per ADR-0211.
 [rules."alert/runbook"]
 cite = "ADR-0211"
-paths = ["config/monitoring/*.yml"]
+paths = ["infra/alerts.yml"]
