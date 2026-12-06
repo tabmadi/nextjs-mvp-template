@@ -67,7 +67,7 @@ image-up: image
 
 # Run the unit tests
 test *args: in-shell
-    NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run {{ args }}
+    NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project unit {{ args }}
 
 # Start the disposable test PostgreSQL
 db-test-up:
@@ -81,7 +81,7 @@ db-test-down:
 test-db: in-shell
     test -n "${TEST_DATABASE_URL:-}" || { echo "TEST_DATABASE_URL is not set. Copy .env.example to .env." >&2; exit 1; }
     dbmate --env TEST_DATABASE_URL up
-    NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --config vitest.database.config.ts
+    NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project database
 
 # Biome, the TypeScript compiler after the route types, and the type-aware rules of Oxlint, per ADR-0110
 lint-ts: in-shell

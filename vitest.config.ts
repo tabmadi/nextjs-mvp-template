@@ -8,11 +8,31 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path("./src"),
-      "server-only": path("./tests/empty.ts"),
+      "server-only": path("./tests/stubs/server-only.ts"),
     },
   },
   test: {
-    include: ["src/**/*.test.{ts,tsx}"],
     maxWorkers: 2,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.{ts,tsx}"],
+        },
+      },
+      // The database tests share one database, so one file runs at a time.
+      {
+        extends: true,
+        test: {
+          name: "database",
+          include: ["tests/integration/**/*.test.ts"],
+          setupFiles: ["./tests/setup.database.ts"],
+          fileParallelism: false,
+          testTimeout: 60_000,
+          hookTimeout: 60_000,
+        },
+      },
+    ],
   },
 });
