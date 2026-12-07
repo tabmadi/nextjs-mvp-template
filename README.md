@@ -125,7 +125,7 @@ Then follow these steps:
     ```
 
 11. Add a `RENOVATE_TOKEN` repository secret. The `renovate` workflow uses it to open update pull requests.
-12. For the `self-hosted` output, follow `infra/README.md` to set the host, its secrets, and its first install.
+12. For the `self-hosted` output, follow [Deploy your own host](docs/guide/deploy.md#deploy-your-own-host) to set the host, its secrets, and its first install.
 
 ### With the GitHub template button
 
