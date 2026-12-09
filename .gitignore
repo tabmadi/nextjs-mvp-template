@@ -79,3 +79,4 @@ GEMINI.md
 result
 result-*
 .pre-commit-config.yaml
+.data/

@@ -41,13 +41,28 @@ bun-nix: in-shell
 ci-renovate: in-shell
     nix run --inputs-from . nixpkgs#renovate
 
-# Start the local PostgreSQL
-db-up:
-    docker compose up --wait postgres
+# The local PostgreSQL of the dev shell, per ADR-0212. Its port leaves 5432 free for any other PostgreSQL.
+pg_dir := ".data/postgres"
+pg_port := "5434"
+pg := "-h 127.0.0.1 -p " + pg_port + " -U app"
+
+# Start the local PostgreSQL, with its data in .data/postgres, and create the development database
+db-up: in-shell
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ ! -d {{ pg_dir }} ]; then
+        mkdir -p .data
+        LC_ALL=C initdb -D {{ pg_dir }} -U app --auth=trust --locale=C --encoding=UTF8 >/dev/null
+    fi
+    if ! pg_ctl -D {{ pg_dir }} status >/dev/null; then
+        pg_ctl -D {{ pg_dir }} -w -l .data/postgres.log -o "-p {{ pg_port }} -k $PWD/.data -c listen_addresses=127.0.0.1" start >/dev/null
+    fi
+    psql {{ pg }} -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'app_development'" | grep -q 1 || createdb {{ pg }} app_development
+    echo "PostgreSQL runs on port {{ pg_port }}."
 
 # Stop the local PostgreSQL and keep its data
-db-down:
-    docker compose stop postgres
+db-down: in-shell
+    if pg_ctl -D {{ pg_dir }} status >/dev/null; then pg_ctl -D {{ pg_dir }} -w stop >/dev/null; fi
 
 # Apply pending migrations
 db-migrate: in-shell
@@ -69,13 +84,14 @@ image-up: image
 test *args: in-shell
     NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project unit {{ args }}
 
-# Start the disposable test PostgreSQL
-db-test-up:
-    docker compose --profile test up --wait postgres-test
+# Make an empty test database in the local PostgreSQL
+db-test-up: db-up
+    dropdb {{ pg }} --if-exists app_test
+    createdb {{ pg }} app_test
 
-# Stop and remove the disposable test PostgreSQL
-db-test-down:
-    docker compose --profile test rm --stop --force postgres-test
+# Remove the test database
+db-test-down: in-shell
+    if pg_ctl -D {{ pg_dir }} status >/dev/null; then dropdb {{ pg }} --if-exists app_test; fi
 
 # Run the database tests against TEST_DATABASE_URL, after the migrations
 test-db: in-shell

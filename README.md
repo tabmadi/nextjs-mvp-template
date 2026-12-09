@@ -84,13 +84,13 @@ This is the whole extraction plan. When a decomposition force applies, the domai
 
 ## Getting started
 
-Install [Nix](https://nixos.org/download) with flakes, and Docker for the local PostgreSQL. For the editor, also install [Zed](https://zed.dev) with its `tsgo` extension, named TypeScript Language Server, and [direnv](https://direnv.net) with nix-direnv.
+Install [Nix](https://nixos.org/download) with flakes. The dev shell has PostgreSQL, so Docker is needed only to run the production image. For the editor, also install [Zed](https://zed.dev) with its `tsgo` extension, named TypeScript Language Server, and [direnv](https://direnv.net) with nix-direnv.
 
 ```bash
 nix develop                       # the pinned tools and the git hooks
 just setup                        # the locked dependencies
 cp .env.example .env              # then set AUTH_SECRET to the output of just auth-secret
-just db-up                        # local PostgreSQL in Docker
+just db-up                        # local PostgreSQL from the dev shell
 just db-migrate
 just dev                          # the inner loop
 ```

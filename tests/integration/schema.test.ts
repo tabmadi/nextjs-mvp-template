@@ -16,7 +16,11 @@ async function lines(query: ReturnType<typeof sql>): Promise<string[]> {
 test("the Drizzle columns match the migrated database", async () => {
   const declared = tables.flatMap(({ name, columns }) =>
     columns.map((column) => {
-      const type = column.getSQLType().replace("timestamp with time zone", "timestamptz");
+      // Drizzle writes numeric(20, 4), and PostgreSQL writes numeric(20,4).
+      const type = column
+        .getSQLType()
+        .replace("timestamp with time zone", "timestamptz")
+        .replace(/\((\d+), (\d+)\)/, "($1,$2)");
       return [name, column.name, type, column.notNull, column.hasDefault].join(" ");
     }),
   );

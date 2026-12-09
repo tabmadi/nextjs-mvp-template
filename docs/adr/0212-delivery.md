@@ -67,8 +67,8 @@ The `local` environment has two tiers, per the shared terms of [ADR-0001](0001-d
 
 | Tier | Recipes | Runs |
 | --- | --- | --- |
-| Inner loop | `just db-up`, then `just dev` | `next dev` on the machine, against the PostgreSQL of `compose.yaml` |
-| Full tier | `just image-up` | The production image, against the same PostgreSQL |
+| Inner loop | `just db-up`, then `just dev` | `next dev` on the machine, against the PostgreSQL of the dev shell, with its data in `.data/` |
+| Full tier | `just image-up` | The production image, against the PostgreSQL of `compose.yaml` |
 
 `.env.example` holds the local database URL. In the self-hosted mode, the full tier is the host in QEMU, per [ADR-0211](0211-self-hosted-mode.md).
 
@@ -99,7 +99,7 @@ CI keeps the benefit and removes both costs:
 
 ## Consequences
 
-Nix builds the image without a Docker daemon. Docker is needed only for the local PostgreSQL and to run the image locally.
+Nix builds the image without a Docker daemon. The dev shell runs the local PostgreSQL. Docker is needed only to run the image locally.
 
 The old and the new image both run against the migrated database for a short time. A migration that the old image cannot use causes errors in that window.
 

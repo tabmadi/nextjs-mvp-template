@@ -20,31 +20,12 @@ services:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: local-development
       POSTGRES_DB: app_development
-    ports:
-      - "127.0.0.1:5432:5432"
     # From PostgreSQL 18 the image keeps its data in a folder per major version under this path. So a major
     # upgrade with pg_upgrade finds both folders on the same volume.
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d app_development"]
-      interval: 2s
-      timeout: 2s
-      retries: 15
-
-  postgres-test:
-    image: postgres:19.0-bookworm
-    profiles: [test]
-    environment:
-      POSTGRES_USER: app
-      POSTGRES_PASSWORD: local-test
-      POSTGRES_DB: app_test
-    ports:
-      - "127.0.0.1:5433:5432"
-    tmpfs:
-      - /var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U app -d app_test"]
       interval: 2s
       timeout: 2s
       retries: 15

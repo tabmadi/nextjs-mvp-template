@@ -15,7 +15,7 @@ CI runs one command: `just ci`. This guide runs the same command on your machine
 | Each commit | the `pre-commit` hook | Biome, Markdown, data formats, Nix format, and secrets on the staged files | No |
 | Each push | the `pre-push` hook runs `just ci` | Everything that CI runs | No |
 | By hand, fast | `just check` | Lint, unit tests, and the build | No |
-| By hand, database | `just db-test-up`, then `just test-db` | The database tests against the test PostgreSQL of `compose.yaml` | Yes |
+| By hand, database | `just db-test-up`, then `just test-db` | The database tests against an empty test database of the local PostgreSQL | No |
 | By hand, full | `just ci` | Everything that CI runs | No |
 
 `just ci` runs `nix flake check`. Each check runs in the Nix sandbox, from the files that git tracks:
@@ -41,5 +41,5 @@ Run `git push --no-verify` to push without the check. CI still runs it, per [ADR
 | The `bun2nix` hook fails | `bun.nix` does not match `bun.lock` | Run `just bun-nix`, and commit `bun.nix` |
 | A check passes locally but not in `just ci` | The check reads a file that git does not track | Run `git add` on the file |
 | `relation does not exist` in `just test-db` | The test database lost its tables when it restarted | Run `just test-db` again. It migrates first |
-| The test database does not start | Another PostgreSQL uses port 5433 | Run `just db-test-down` in that project, or stop the other PostgreSQL |
-| `Cannot connect to the Docker daemon` | Docker is not running | Start Docker |
+| The local PostgreSQL does not start | Another program uses port 5434 | Stop that program, or read `.data/postgres.log` |
+| `Cannot connect to the Docker daemon` in `just image-up` | Docker is not running | Start Docker |
