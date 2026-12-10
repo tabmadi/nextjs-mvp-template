@@ -43,3 +43,4 @@ Run `git push --no-verify` to push without the check. CI still runs it, per [ADR
 | `relation does not exist` in `just test-db` | The test database lost its tables when it restarted | Run `just test-db` again. It migrates first |
 | The local PostgreSQL does not start | Another program uses port 5434 | Stop that program, or read `.data/postgres.log` |
 | `Cannot connect to the Docker daemon` in `just image-up` | Docker is not running | Start Docker |
+| The push fails after every check passed | GitHub closed the SSH connection during the long hook | Run `just ci`, then push again. Nix keeps the results, so the hook passes in seconds |
