@@ -107,6 +107,10 @@ in
         closedguest.fail(read.format("${outsideAddress}"))
 
     with subtest("SSH still reaches a closed host"):
-        outside.succeed("socat -T 5 - TCP:198.51.100.2:22,connect-timeout=5 </dev/null | grep SSH-2.0")
+        # sshd makes its host keys on first boot, which takes a while on a slow runner.
+        closed.wait_for_unit("sshd.service")
+        outside.wait_until_succeeds(
+            "socat -T 5 - TCP:198.51.100.2:22,connect-timeout=5 </dev/null | grep SSH-2.0", timeout=120
+        )
   '';
 }
