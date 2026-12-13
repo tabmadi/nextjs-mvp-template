@@ -68,9 +68,9 @@ The `local` environment has two tiers, per the shared terms of [ADR-0001](0001-d
 | Tier | Recipes | Runs |
 | --- | --- | --- |
 | Inner loop | `just db-up`, then `just dev` | `next dev` on the machine, against the PostgreSQL of the dev shell, with its data in `.data/` |
-| Full tier | `just image-up` | The production image, against the PostgreSQL of `compose.yaml` |
+| Full tier | `just full-tier` | A VM in a NixOS test, with PostgreSQL and the two roles of [ADR-0300](0300-data.md). The schema owner applies the migrations, and the production image runs in Podman as the app role |
 
-`.env.example` holds the local database URL. In the self-hosted mode, the full tier is the host in QEMU, per [ADR-0211](0211-self-hosted-mode.md).
+`.env.example` holds the local database URL. The full tier is the check `full-tier` in `flake.nix`, so `just ci` runs it. In the self-hosted mode, the full tier is the host as one VM, per [ADR-0211](0211-self-hosted-mode.md).
 
 ### The database connection
 
@@ -78,7 +78,7 @@ TLS settings live in `DATABASE_URL`, which both `pg` and `dbmate` read. A provid
 
 ### Migrations
 
-A migration runs as an explicit deployment step: `just db-migrate` with the `DATABASE_URL` of the target. It runs before the new image serves traffic. The application never migrates at startup, because two instances that start together race on the same migration.
+A migration runs as an explicit deployment step: `just db-migrate` with the `DATABASE_URL` of the schema owner of the target, per [ADR-0300](0300-data.md). It runs before the new image serves traffic. The application never migrates at startup, because two instances that start together race on the same migration.
 
 ### The CI policy
 
@@ -86,7 +86,7 @@ CI keeps the benefit and removes both costs:
 
 | Concern | Policy | Why |
 | --- | --- | --- |
-| What it runs | `just ci`, which is `nix flake check`: every lint, the tests, the database tests against a PostgreSQL inside the check, the build, and the image | One command, so a laptop and CI cannot drift apart |
+| What it runs | `just ci`, which is `nix flake check`: every lint, the tests, the database tests against a PostgreSQL inside the check, the build, the image, and the full tier | One command, so a laptop and CI cannot drift apart |
 | Before a push | The `pre-push` hook runs `just ci`. `git push --no-verify` skips it | A failure shows before the push, not after it |
 | When | Every push to `master` and every pull request | Every change gets feedback |
 | Blocking | Advisory. CI is not a required status check | Nobody waits for it. A red run is information |
@@ -99,7 +99,7 @@ CI keeps the benefit and removes both costs:
 
 ## Consequences
 
-Nix builds the image without a Docker daemon. The dev shell runs the local PostgreSQL. Docker is needed only to run the image locally.
+Nix builds the image without a Docker daemon, and the full tier runs it in Podman inside a VM. The dev shell runs the local PostgreSQL. No step needs Docker.
 
 The old and the new image both run against the migrated database for a short time. A migration that the old image cannot use causes errors in that window.
 

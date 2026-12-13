@@ -4,6 +4,20 @@
 {
   imports = [ inputs.tabkit.flakeModules.template ];
 
+  # The template keeps infra/, so the root flake runs only the full tier of the self-hosted mode. This check runs
+  # the full tier of the provider mode, which every copy without infra/ runs as `full-tier`.
+  perSystem =
+    { config, pkgs, ... }:
+    {
+      checks = pkgs.lib.optionalAttrs pkgs.stdenv.isx86_64 {
+        full-tier-provider = import ../tests/full-tier.nix {
+          inherit pkgs;
+          inherit (config.packages) image;
+          migrations = ../db/migrations;
+        };
+      };
+    };
+
   tabkit.template = {
     extraVoice = [
       "github\\.com/tabmadi"

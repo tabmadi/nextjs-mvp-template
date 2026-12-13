@@ -1,9 +1,9 @@
-# The egress of the host, per the egress ADR of tabkit. The guests fetch nothing: their closures come from the store of the host.
+# The egress of the host, per the egress ADR of tabkit. The host fetches nothing at run time, per ADR-0211.
 # Follow docs/egress.md to choose the level and the mirrors for a site.
 {
   tabkit.egress = {
     enable = true;
-    # One of direct, proxy, internal, or airgap. The last two also close the network, per ADR-0211.
+    # One of direct, proxy, internal, or airgap.
     level = "direct";
     # The proxy URL at the proxy level, without credentials. A URL with credentials goes into `environmentFile`.
     proxy = null;

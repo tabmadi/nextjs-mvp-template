@@ -66,11 +66,13 @@ Sources:
 
 This repo implements the `modular-monolith` profile: one deployable, one database, and one team, hosted by a provider.
 
-Five principles follow.
+Six principles follow.
 
 **The menu is omakase.** The stack is decided in advance and pinned. Work starts at `build features`, not at `pick tools`. A deviation is allowed. It is deliberate, and an ADR records it.
 
 **Ship first, extract later.** Decomposition happens when a force applies, never before one applies. A modular monolith is a correct final state, not a step toward microservices.
+
+**Run the least.** The team runs a part only when a provider cannot run it. The self-hosted mode of [ADR-0211](0211-self-hosted-mode.md) runs the fewest parts that keep the data safe. A product that needs more machines, an orchestrator, or isolation between its own parts has outgrown this repo, and moves to a self-hosted platform.
 
 **One seam, held strictly.** The seam is `src/server/domain/`, which holds the business rules as pure functions. Only that layer survives an extraction into a separate service. So it is the only boundary that this repo enforces before a force applies.
 
@@ -141,5 +143,4 @@ An ADR is for the engineer who maintains the repo. The root `README.md` helps a 
 - The recipes `setup`, `format`, `lint`, `test`, `check`, and `ci` exist, and their names do not change.
 - An ADR states what is true, never what is intended. No roadmap, follow-up, or status section.
 - Accounts, API credentials, and balances stay portable to the final product. Everything else can be rebuilt.
-- Inside this repo, an ADR links only to other ADRs.
-- The recipes `setup`, `format`, `lint`, `test`, `check`, and `ci` exist, and their names do not change.
+- A part that the team runs exists only when a provider cannot run it. Self-hosted delivery runs the fewest parts that keep the data safe, per ADR-0211.

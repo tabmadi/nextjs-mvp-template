@@ -1,9 +1,5 @@
 # The recipes of the self-hosted mode, per ADR-0211. The root justfile imports this file only when infra/ exists.
 
-# Run the full tier: the host in QEMU, with local secrets and an empty database
-full-tier:
-    nix build .#full-tier --no-link --print-build-logs
-
 # Install NixOS on the host from its rescue system. It erases the disk of infra/settings.nix
 host-install: in-shell
     nixos-anywhere --flake .#host root@"$(just _address)"

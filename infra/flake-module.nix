@@ -17,15 +17,14 @@ let
       { config, pkgs, ... }:
       [
         inputs.tabkit.nixosModules.server
-        inputs.tabkit.nixosModules.microvm-host
         inputs.tabkit.nixosModules.egress
+        inputs.tabkit.nixosModules.postgres
         ./egress.nix
         ./host.nix
         {
           _module.args = {
             inherit settings;
             app = config.packages.default;
-            tabkitModules = inputs.tabkit.nixosModules;
             nodejs = inputs.nixos.legacyPackages.${system}.nodejs_26;
             # The stable release has no PostgreSQL 19, so the database alone comes from nixpkgs-unstable.
             postgresql = pkgs.postgresql_19;
@@ -56,30 +55,11 @@ in
         pkgs.nixos-anywhere
       ];
 
-      # At the closed levels, the host and its guests reach only the listed ranges.
+      # The full tier of the self-hosted mode: the host as one VM, with local secrets and an empty database.
       checks = lib.optionalAttrs (system == "x86_64-linux") {
-        closed-network = inputs.nixos.legacyPackages.${system}.testers.runNixOSTest (
-          import ./tests/closed-network.nix { inherit inputs; }
-        );
-      };
-
-      # The full tier of the self-hosted mode: the host in QEMU, with local secrets and an empty database.
-      packages = lib.optionalAttrs (system == "x86_64-linux") {
         full-tier = import ./tests/full-tier.nix {
           inherit pkgs;
-          # The full tier sends no mail: its alert mail has no login and goes to a closed local port.
-          modules = host (
-            settings
-            // {
-              site = ":80";
-              alerts = {
-                smarthost = "127.0.0.1:25";
-                from = "alerts@localhost";
-                username = null;
-                requireTls = false;
-              };
-            }
-          );
+          modules = host (settings // { site = ":80"; });
         };
       };
     };

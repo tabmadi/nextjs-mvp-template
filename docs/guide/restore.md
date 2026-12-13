@@ -2,7 +2,7 @@
 
 pgBackRest archives the WAL of PostgreSQL and takes a full backup each night, per [ADR-0211](../adr/0211-self-hosted-mode.md). This guide checks the backups, rehearses a restore, and restores a lost database.
 
-Every command runs on the `db` guest: `ssh root@10.20.0.20 -J root@<address>`. `pgbackrest-env` loads the settings of an S3 repository and runs the command as `postgres`.
+Every command runs on the host: `ssh root@<address>`. `pgbackrest-env` loads the settings of an S3 repository and runs the command as `postgres`.
 
 ## Check the backups
 
@@ -38,4 +38,4 @@ pgbackrest-env pg_ctl -D /var/lib/postgresql/restore-test -l /tmp/restore-test.l
 6. Run `pgbackrest-env pgbackrest --stanza=main check`.
 7. Take a new full backup: `systemctl start tabkit-postgres-backup.service`.
 
-The default repository is a folder on the `db` guest, so it does not survive the loss of the host. A host that holds real data sets an S3 bucket in another location in `infra/settings.nix`.
+The default repository is a folder on the host, so it does not survive the loss of the host. A host that holds real data sets an S3 bucket in another location in `infra/settings.nix`.

@@ -180,6 +180,13 @@
                   NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project database
                   pg_ctl --wait stop
                 '';
+          }
+          # The provider mode runs the image in a VM. The self-hosted mode has its own full tier, per ADR-0211.
+          // pkgs.lib.optionalAttrs (pkgs.stdenv.isx86_64 && !builtins.pathExists ./infra) {
+            full-tier = import ./tests/full-tier.nix {
+              inherit pkgs image;
+              migrations = ./db/migrations;
+            };
           };
         };
     };

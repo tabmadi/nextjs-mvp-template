@@ -42,5 +42,5 @@ Run `git push --no-verify` to push without the check. CI still runs it, per [ADR
 | A check passes locally but not in `just ci` | The check reads a file that git does not track | Run `git add` on the file |
 | `relation does not exist` in `just test-db` | The test database lost its tables when it restarted | Run `just test-db` again. It migrates first |
 | The local PostgreSQL does not start | Another program uses port 5434 | Stop that program, or read `.data/postgres.log` |
-| `Cannot connect to the Docker daemon` in `just image-up` | Docker is not running | Start Docker |
+| `just full-tier` fails with `KVM` in the log | The machine has no `/dev/kvm` | Run it on a Linux machine with KVM, or read the result of CI |
 | The push fails after every check passed | GitHub closed the SSH connection during the long hook | Run `just ci`, then push again. Nix keeps the results, so the hook passes in seconds |

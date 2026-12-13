@@ -72,13 +72,9 @@ db-migrate: in-shell
 db-new name: in-shell
     dbmate new {{ name }}
 
-# Build the production image and load it into Docker
-image:
-    docker load < "$(nix build .#image --no-link --print-out-paths)"
-
-# Run the production image against the local PostgreSQL
-image-up: image
-    docker compose up --wait app
+# Run the full tier: the production setup in a VM, with an empty database. `just ci` runs it too
+full-tier:
+    nix build .#checks.x86_64-linux.full-tier --no-link --print-build-logs
 
 # Run the unit tests
 test *args: in-shell
