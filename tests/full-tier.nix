@@ -45,10 +45,11 @@ pkgs.testers.runNixOSTest {
 
   testScript = ''
     start_all()
-    server.wait_for_unit("postgresql.service")
+    # The initial script creates the roles and the database in postgresql-setup, after postgresql is up.
+    server.wait_for_unit("postgresql-setup.service")
 
     with subtest("The schema owner applies the migrations"):
-        server.succeed("DBMATE_NO_DUMP_SCHEMA=true DATABASE_URL='${ownerUrl}' dbmate --migrations-dir ${migrations} --wait up")
+        server.succeed("DBMATE_NO_DUMP_SCHEMA=true DATABASE_URL='${ownerUrl}' dbmate --migrations-dir ${migrations} --wait migrate")
 
     with subtest("The image serves as the app role from beyond the server"):
         server.succeed("podman load < ${image}")
