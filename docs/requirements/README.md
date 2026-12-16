@@ -7,4 +7,5 @@ What the app does, per [ADR-0602](../adr/0602-behaviour-requirements.md). One fi
 | [accounts](accounts.md) | `ACC` | Registration, sign-in, the second factor, password reset, sessions, organizations, and API credentials |
 | [api](api.md) | `API` | The public API: credentials, the error shape, and idempotent writes |
 | [security](security.md) | `SEC` | Client addresses, metrics access, rate limits, and signed webhooks |
+| [environment](environment.md) | `ENV` | The check of the environment variables at start |
 | [notes](notes.md) | `NOTE` | The sample module: notes in an organization |

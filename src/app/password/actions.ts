@@ -6,8 +6,8 @@ import { RedirectType, redirect } from "next/navigation";
 import { getAuth } from "@/auth";
 import { normalizeEmail, passwordError } from "@/server/domain/accounts";
 import { RATE_LIMITS } from "@/server/domain/rate-limit";
+import { env } from "@/server/env";
 import { clientIpFromHeaders } from "@/server/http/client-ip";
-import { trustedProxyRanges } from "@/server/http/trusted-proxies";
 import { allowAttempt } from "@/server/services/rate-limit";
 
 const LIMITED = "Too many requests. Try again in one hour.";
@@ -22,7 +22,7 @@ export async function forgotAction(
   const email = normalizeEmail(String(formData.get("email") ?? ""));
   if (!email) return { sent: false, error: "Enter your email." };
   const requestHeaders = await headers();
-  const ip = clientIpFromHeaders(requestHeaders, trustedProxyRanges()) ?? "unknown";
+  const ip = clientIpFromHeaders(requestHeaders, env().TRUSTED_PROXY_RANGES) ?? "unknown";
   const allowed =
     (await allowAttempt("forgot:ip", ip, RATE_LIMITS.forgotPerIp)) &&
     (await allowAttempt("forgot:email", email, RATE_LIMITS.forgotPerEmail));
@@ -44,7 +44,7 @@ export async function resetAction(_previous: ResetState, formData: FormData): Pr
   const problem = passwordError(password, "");
   if (problem) return { error: problem };
   const requestHeaders = await headers();
-  const ip = clientIpFromHeaders(requestHeaders, trustedProxyRanges()) ?? "unknown";
+  const ip = clientIpFromHeaders(requestHeaders, env().TRUSTED_PROXY_RANGES) ?? "unknown";
   if (!(await allowAttempt("reset:ip", ip, RATE_LIMITS.resetPerIp))) return { error: LIMITED };
   try {
     await getAuth().api.resetPassword({

@@ -39,7 +39,7 @@ async function signIn(auth: ReturnType<typeof createAuth>) {
   return { body: result.response, headers: cookieHeader(result.headers) };
 }
 
-// Better Auth encrypts with its own secret, which is a default when AUTH_SECRET is unset, as in the sandbox.
+// Better Auth encrypts the TOTP secret with AUTH_SECRET.
 async function storedSecret(auth: ReturnType<typeof createAuth>, userId: string): Promise<string> {
   const rows = await getDb().execute<{ secret: string }>(
     sql`SELECT secret FROM two_factors WHERE user_id = ${userId}`,

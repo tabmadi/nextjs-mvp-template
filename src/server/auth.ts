@@ -6,6 +6,7 @@ import { twoFactor } from "better-auth/plugins/two-factor";
 import { getDb } from "./db/client";
 import { accounts, sessions, twoFactors, users, verifications } from "./db/schema";
 import { TOTP_DIGITS, TOTP_ISSUER, TOTP_PERIOD_SECONDS } from "./domain/two-factor";
+import { env } from "./env";
 import { appUrl, sendMail } from "./mail/send";
 import { passwordChangedMail, resetPasswordMail } from "./mail/templates";
 import { hashPassword, verifyPassword } from "./passwords";
@@ -17,8 +18,8 @@ import { singleUseTotp } from "./single-use-totp";
 export function createAuth(plugins: BetterAuthPlugin[] = []) {
   return betterAuth({
     appName: TOTP_ISSUER,
-    secret: process.env.AUTH_SECRET,
-    baseURL: process.env.AUTH_URL,
+    secret: env().AUTH_SECRET,
+    baseURL: env().AUTH_URL,
     database: drizzleAdapter(getDb(), {
       provider: "pg",
       schema: {

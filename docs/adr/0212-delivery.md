@@ -1,7 +1,7 @@
 # ADR-0212: Delivery
 
 - **Status:** Accepted
-- **Decides:** The deployable artifact, the local tiers, the CI gate, and how migrations reach production.
+- **Decides:** The deployable artifact, the check of the environment at start, the local tiers, the CI gate, and how migrations reach production.
 
 ## Context
 
@@ -59,6 +59,14 @@ The deployable artifact is the container image that Nix builds as `packages.imag
 
 Every provider that runs a container runs this image, so a change of provider changes no build. The image holds no environment file and no key. Runtime configuration, such as `DATABASE_URL`, comes from the environment when the container starts.
 
+### The runtime configuration
+
+`src/server/env.ts` holds one Zod schema for every environment variable that the app reads. The schema states the type and the default of each variable. `src/instrumentation.ts` parses it once, at start. A missing, empty, or invalid variable stops the start with one error that names every faulty variable and never shows a value. An empty value counts as not set.
+
+The rest of the code reads typed values through `env()` and never reads `process.env`. The variables that Next.js and Node.js own, such as `NODE_ENV`, `NEXT_RUNTIME`, `NEXT_PHASE`, and `PORT`, stay outside the schema.
+
+The image build sets no variable of the schema. So no module calls `env()` when it loads, and a page or a layout that reads `env()` calls `await connection()` from `next/server` first. It then renders at request time, not during the prerender of the build.
+
 `GET /api/health/live` answers `200` while the process serves requests. The image health check calls it.
 
 ### The local tiers
@@ -107,6 +115,10 @@ The old and the new image both run against the migrated database for a short tim
 
 - The deployable artifact is the image of `packages.image` in `flake.nix`. It runs the Next.js standalone output on Node.js as a user without privileges.
 - Runtime secrets come from the environment when the container starts, never during the image build.
+- `src/server/env.ts` holds one Zod schema for every environment variable of the app, and `src/instrumentation.ts` parses it at start.
+- Code reads the environment only through `env()`. Only the variables of Next.js and Node.js are read from `process.env`.
+- An error of the environment names every faulty variable and never shows a value.
+- No module calls `env()` when it loads. A page or a layout that reads `env()` calls `await connection()` first. `(CI: ci)`
 - `GET /api/health/live` returns `200` while the process serves requests.
 - A provider database URL uses `sslmode=verify-full`.
 - Production migrations run as an explicit deployment step before the new image serves traffic, never at application startup.
