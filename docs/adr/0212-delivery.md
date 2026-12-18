@@ -97,8 +97,8 @@ CI keeps the benefit and removes both costs:
 | What it runs | `just ci`, which is `nix flake check`: every lint, the tests, the database tests against a PostgreSQL inside the check, the build, the image, and the full tier | One command, so a laptop and CI cannot drift apart |
 | Before a push | The `pre-push` hook runs `just ci`. `git push --no-verify` skips it | A failure shows before the push, not after it |
 | When | Every push to `master` and every pull request | Every change gets feedback |
-| Blocking | Advisory. CI is not a required status check | Nobody waits for it. A red run is information |
-| A red run | Fixed or reverted first, before other work | A build that stays red stops being read, per DORA |
+| Blocking | Required. CI is a required status check, set as code in `.github/ruleset.json`, and a merge squashes | A red change never reaches `master`. The ten-minute limit keeps the wait short |
+| A red run | Fixed before the merge. A red run on `master` from a cause outside the code is fixed before other work | A build that stays red stops being read, per DORA |
 | Speed | One job, under ten minutes | The DORA limit for feedback |
 | Moving parts | The workflow has one step after setup, `just ci`, per [ADR-0101](0101-source-control-and-ci.md). The checks need no Docker | The pipeline and a laptop run the same commands |
 | Deployment | No CD. A deployment is the deploy step of the provider, or a manual step | A deploy pipeline is a second system to keep working |
@@ -124,7 +124,7 @@ The old and the new image both run against the migrated database for a short tim
 - Production migrations run as an explicit deployment step before the new image serves traffic, never at application startup.
 - CI runs `just ci` on every push to `master` and on every pull request. The workflow has no other step after setup. `(CI: ci; ref: DORA)`
 - The `pre-push` hook runs `just ci`.
-- CI is advisory: it is not a required status check. A red run on `master` is fixed or reverted before other work. `(ref: DORA)`
+- CI is a required status check, set in `.github/ruleset.json` and applied with `just ruleset`. A merge squashes onto an up-to-date `master`. `(ref: DORA)`
 - A CI run finishes in under ten minutes. A slower step is made faster or removed. `(ref: DORA)`
 - The database tests in CI run against a PostgreSQL inside the check, never against a shared database.
 - No workflow deploys. A deployment uses the deploy step of the provider, or runs by hand.

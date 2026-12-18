@@ -62,6 +62,13 @@ Count the forces that apply. Zero is the common answer, and this repo is built f
 | Tasks | `just` | One command surface |
 | Editor | Zed | Project settings in `.zed/`, with the tools of the dev shell |
 
+### Not included, added when a project needs it
+
+- Erasure, export, retention, and PII tags for personal data.
+- A vulnerability and licence scan of the dependencies, such as Trivy.
+- Structured server logs.
+- Browser end-to-end and accessibility tests.
+
 ---
 
 ## The seam

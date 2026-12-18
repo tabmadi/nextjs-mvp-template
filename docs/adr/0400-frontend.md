@@ -77,3 +77,4 @@ Each clean build gives the server actions new IDs. So a form that was open durin
 - A server component reads data by a call to a service in `src/server/services/`, never by a fetch of its own routes.
 - A mutation is a server action that calls a service. The service validates through `src/server/domain/` before it persists.
 - Styling is Tailwind utility classes.
+- Every response carries the security headers of `next.config.ts`: a same-origin CSP, HSTS, `nosniff`, a referrer policy, and no framing.
