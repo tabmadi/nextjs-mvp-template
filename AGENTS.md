@@ -60,8 +60,8 @@ If a `template/` folder exists, read `template/AGENTS.md` before anything else.
 
 ## Working in the repo
 
-- Work inside the dev shell: run `nix develop`, or allow direnv. Then run every task as `just <recipe>`. A bare `bun`, `biome`, or `dbmate` outside the shell resolves from `PATH` at an unpinned version. `just setup` installs the dependencies and the git hooks.
-- A direct `biome` call needs `--config-path .config`. After `bun add` or `bun remove`, run `just bun-nix` and commit `bun.nix` with `bun.lock`.
+- Work inside the dev shell: run `nix develop`, or allow direnv. Then run every task as `just <recipe>`. `just setup` installs the dependencies and the git hooks.
+- After `bun add` or `bun remove`, run `just bun-nix` and commit `bun.nix` with `bun.lock`.
 - **The domain seam is the one structural rule.** `src/server/domain/` holds pure functions: no React import, no database handle, and no `Request`. Route handlers and server actions do transport and persistence, then call into it. So a later extraction into a separate service is a move, not a rewrite.
 - Next.js generates route types into `.next/types`. `tsc --noEmit` fails on a clean checkout until `next typegen` runs once. `just lint-ts` runs it for you.
 - Before you finish a change, run `just check` to lint, test, and build. `just test`, `lint`, and `format` run each step alone.
