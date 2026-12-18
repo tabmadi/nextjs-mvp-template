@@ -17,7 +17,7 @@ function toBigInt(address: string): { value: bigint; bits: number } | undefined 
     const headParts = head ? head.split(":") : [];
     const tailParts = tail ? tail.split(":") : [];
     const missing = address.includes("::") ? 8 - headParts.length - tailParts.length : 0;
-    const parts = [...headParts, ...new Array(missing).fill("0"), ...tailParts];
+    const parts = [...headParts, ...Array.from({ length: missing }, () => "0"), ...tailParts];
     const value = parts.reduce((total, part) => (total << HEXTET) + BigInt(`0x${part}`), ZERO);
     return { value, bits: 128 };
   }

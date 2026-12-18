@@ -19,7 +19,7 @@ export function apiError(
 const API_RATE_LIMIT = { limit: 300, windowSeconds: 60 };
 
 export type ApiActor = Actor & { credentialId: string };
-type Handler = (request: Request, actor: ApiActor) => Promise<Response>;
+type Handler = (request: Request, actor: ApiActor) => Response | Promise<Response>;
 
 /** Authenticates `Authorization: Bearer sk_...`, applies the limit of the credential, and maps errors. */
 export function withApiCredential(handler: Handler) {

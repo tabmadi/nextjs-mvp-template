@@ -28,9 +28,9 @@ export async function createNote(
   return { ok: true, note };
 }
 
-export function recentNotes(actor: Actor): Promise<Note[]> {
+export async function recentNotes(actor: Actor): Promise<Note[]> {
   if (!allowed(actor, "note:read", { organizationId: actor.organizationId })) {
     throw new ForbiddenError("note:read");
   }
-  return listNotes(getDb(), actor.organizationId, 20);
+  return await listNotes(getDb(), actor.organizationId, 20);
 }

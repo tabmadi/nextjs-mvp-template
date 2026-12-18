@@ -8,8 +8,12 @@ export async function insertNote(db: Database, values: NewNote): Promise<Note> {
   return insertedRow(await db.insert(notes).values(values).returning());
 }
 
-export function listNotes(db: Database, organizationId: string, limit: number): Promise<Note[]> {
-  return db
+export async function listNotes(
+  db: Database,
+  organizationId: string,
+  limit: number,
+): Promise<Note[]> {
+  return await db
     .select()
     .from(notes)
     .where(eq(notes.organizationId, organizationId))

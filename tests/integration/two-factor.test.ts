@@ -18,7 +18,10 @@ function cookieHeader(response: Headers, previous = ""): Headers {
     previous
       .split("; ")
       .filter(Boolean)
-      .map((pair) => pair.split("=", 2) as [string, string]),
+      .map((pair) => {
+        const [key = "", value = ""] = pair.split("=", 2);
+        return [key, value] as const;
+      }),
   );
   for (const line of response.getSetCookie()) {
     const [pair = ""] = line.split(";");
@@ -47,7 +50,7 @@ async function storedSecret(auth: ReturnType<typeof createAuth>, userId: string)
   const rows = await getDb().execute<{ secret: string }>(
     sql`SELECT secret FROM two_factors WHERE user_id = ${userId}`,
   );
-  return symmetricDecrypt({
+  return await symmetricDecrypt({
     key: (await auth.$context).secret,
     data: String(rows.rows[0]?.secret),
   });

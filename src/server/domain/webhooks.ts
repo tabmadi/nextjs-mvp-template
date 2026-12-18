@@ -4,7 +4,6 @@ import { isIP } from "node:net";
 const MAPPED_V4 = /^::ffff:(?<v4>\d+\.\d+\.\d+\.\d+)$/u;
 const UNIQUE_LOCAL = /^f[cd]/u;
 const LINK_LOCAL = /^fe[89ab]/u;
-const MULTICAST = /^ff/u;
 
 // Signed webhooks: HMAC-SHA256 over a timestamp and the body, and no delivery to a
 // private, loopback, or link-local address.
@@ -30,7 +29,10 @@ export function verifySignature(
   nowSeconds: number,
 ): boolean {
   const parts = Object.fromEntries(
-    header.split(",").map((part) => part.split("=", 2) as [string, string]),
+    header.split(",").map((part) => {
+      const [key = "", value = ""] = part.split("=", 2);
+      return [key, value] as const;
+    }),
   );
   const t = Number(parts["t"]);
   if (!Number.isInteger(t) || Math.abs(nowSeconds - t) > TOLERANCE_SECONDS || !parts["v1"]) {
@@ -70,7 +72,7 @@ export function isPrivateAddress(ip: string): boolean {
   }
   if (isIP(ip) === 6) {
     const lower = ip.toLowerCase();
-    const mapped = lower.match(MAPPED_V4)?.groups?.["v4"];
+    const mapped = MAPPED_V4.exec(lower)?.groups?.["v4"];
     if (mapped) {
       return isPrivateAddress(mapped);
     }
@@ -79,7 +81,7 @@ export function isPrivateAddress(ip: string): boolean {
       lower === "::1" ||
       UNIQUE_LOCAL.test(lower) ||
       LINK_LOCAL.test(lower) ||
-      MULTICAST.test(lower) ||
+      lower.startsWith("ff") ||
       lower.startsWith("64:ff9b:") ||
       lower.startsWith("2001:db8")
     );

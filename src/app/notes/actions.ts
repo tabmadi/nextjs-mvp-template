@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { formText } from "@/app/form-text";
 import { requireActor } from "@/auth";
 import type { FieldError } from "@/server/domain/notes";
 import { createNote } from "@/server/services/notes";
@@ -13,8 +14,8 @@ export async function createNoteAction(
 ): Promise<NoteFormState> {
   const actor = await requireActor();
   const result = await createNote(actor, {
-    title: String(formData.get("title") ?? ""),
-    body: String(formData.get("body") ?? ""),
+    title: formText(formData, "title"),
+    body: formText(formData, "body"),
   });
   if (!result.ok) {
     return { errors: result.errors };

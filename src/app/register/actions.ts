@@ -1,6 +1,7 @@
 "use server";
 
 import { RedirectType, redirect } from "next/navigation";
+import { formText } from "@/app/form-text";
 import type { RegistrationError } from "@/server/domain/accounts";
 import { register } from "@/server/services/accounts";
 
@@ -15,12 +16,12 @@ export async function registerAction(
   formData: FormData,
 ): Promise<RegisterFormState> {
   const values = {
-    name: String(formData.get("name") ?? ""),
-    email: String(formData.get("email") ?? ""),
+    name: formText(formData, "name"),
+    email: formText(formData, "email"),
   };
-  const result = await register({ ...values, password: String(formData.get("password") ?? "") });
+  const result = await register({ ...values, password: formText(formData, "password") });
   if (!result.ok) {
     return { errors: result.errors, values };
   }
-  redirect("/login", RedirectType.replace);
+  return redirect("/login", RedirectType.replace);
 }

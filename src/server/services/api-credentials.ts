@@ -41,14 +41,14 @@ export async function createApiCredential(
   return { ok: true, secret: credential.secret, displayPrefix: credential.displayPrefix };
 }
 
-export function listApiCredentials(actor: Actor) {
+export async function listApiCredentials(actor: Actor) {
   check(actor);
-  return repo.listApiCredentials(getDb(), actor.organizationId);
+  return await repo.listApiCredentials(getDb(), actor.organizationId);
 }
 
-export function revokeApiCredential(actor: Actor, id: string) {
+export async function revokeApiCredential(actor: Actor, id: string) {
   check(actor);
-  return repo.revokeApiCredential(getDb(), actor.organizationId, id);
+  return await repo.revokeApiCredential(getDb(), actor.organizationId, id);
 }
 
 /**
@@ -113,13 +113,13 @@ export async function runWrite(
  * Runs `operation` once for an `Idempotency-Key` on one route, per ADR-0303. The operation does all its
  * database work on the given connection, because the work and its response commit together.
  */
-export function runIdempotent(
+export async function runIdempotent(
   scope: repo.IdempotencyScope,
   requestBody: string,
   operation: (db: Database) => Promise<IdempotentResponse>,
 ): Promise<IdempotentResponse> {
   const requestHash = createHash("sha256").update(requestBody).digest("hex");
-  return runWrite(async (db) => {
+  return await runWrite(async (db) => {
     if (!(await repo.tryLockIdempotencyKey(db, scope))) {
       return failure(
         409,

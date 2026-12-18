@@ -16,11 +16,11 @@ export function normalizeEmail(email: string): string | null {
     return null;
   }
   const [local, domain] = parts;
-  return local && domain?.includes(".") ? value : null;
+  return local !== undefined && local !== "" && domain?.includes(".") === true ? value : null;
 }
 
 export function passwordError(password: string, email: string): string | null {
-  if ([...password].length < PASSWORD_MIN_CHARACTERS) {
+  if (Array.from(password).length < PASSWORD_MIN_CHARACTERS) {
     return `Use at least ${PASSWORD_MIN_CHARACTERS} characters.`;
   }
   if (new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) {

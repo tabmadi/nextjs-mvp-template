@@ -23,11 +23,13 @@ function mailLog() {
 }
 
 async function resetToken(lines: string[]): Promise<string> {
-  await vi.waitFor(() => expect(lines.some((entry) => entry.includes("token="))).toBe(true));
+  await vi.waitFor(() => {
+    expect(lines.some((entry) => entry.includes("token="))).toBe(true);
+  });
   const line = lines.find((entry) => entry.includes("token=")) ?? "";
-  return new URL(line.slice(line.indexOf("http")).split("\n")[0] ?? "").searchParams.get(
-    "token",
-  ) as string;
+  return (
+    new URL(line.slice(line.indexOf("http")).split("\n")[0] ?? "").searchParams.get("token") ?? ""
+  );
 }
 
 const sessionCount = async (userId: string) => {
@@ -58,9 +60,9 @@ describe("password reset", () => {
       auth.api.resetPassword({ body: { token, newPassword: "another long password" } }),
     ).rejects.toBeTruthy();
     await auth.api.signInEmail({ body: { email, password: "a new long password" } });
-    await vi.waitFor(() =>
-      expect(lines.some((line) => line.includes("Your password changed"))).toBe(true),
-    );
+    await vi.waitFor(() => {
+      expect(lines.some((line) => line.includes("Your password changed"))).toBe(true);
+    });
   });
 
   it("ACC-030 a reset link stops working after 30 minutes", async () => {

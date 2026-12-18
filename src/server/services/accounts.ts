@@ -56,8 +56,8 @@ export async function register(input: RegistrationInput): Promise<RegisterResult
 }
 
 // Ends every session of a user. Better Auth reads the sessions table on each request.
-export function endSessions(userId: string): Promise<void> {
-  return deleteSessions(getDb(), userId);
+export async function endSessions(userId: string): Promise<void> {
+  await deleteSessions(getDb(), userId);
 }
 
 export async function actorFor(userId: string): Promise<Actor | null> {

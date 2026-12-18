@@ -27,7 +27,7 @@ export function singleUseTotp(): BetterAuthPlugin {
         {
           matcher: (context) => context.path === VERIFY_PATH,
           handler: createAuthMiddleware(async (ctx) => {
-            const code = normalizeCode(String(ctx.body?.code ?? ""));
+            const code = normalizeCode(bodyCode(ctx.body));
             if (!code) {
               throw new APIError("UNAUTHORIZED", { code: "INVALID_CODE", message: CODE_WRONG });
             }
@@ -35,7 +35,7 @@ export function singleUseTotp(): BetterAuthPlugin {
             const challengeUser = async (): Promise<string | undefined> => {
               const cookie = ctx.context.createAuthCookie("two_factor");
               const challenge = await ctx.getSignedCookie(cookie.name, ctx.context.secret);
-              if (!challenge) {
+              if (typeof challenge !== "string" || challenge === "") {
                 return undefined;
               }
               const row = await ctx.context.internalAdapter.findVerificationValue(challenge);
@@ -85,4 +85,17 @@ export function singleUseTotp(): BetterAuthPlugin {
       ],
     },
   };
+}
+
+// The `code` field of a request body, which the client sends as a string.
+function bodyCode(body: unknown): string {
+  if (
+    typeof body === "object" &&
+    body !== null &&
+    "code" in body &&
+    typeof body.code === "string"
+  ) {
+    return body.code;
+  }
+  return "";
 }

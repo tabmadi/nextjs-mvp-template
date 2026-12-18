@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { formText } from "@/app/form-text";
 import { requireActor } from "@/auth";
 import { createApiCredential, revokeApiCredential } from "@/server/services/api-credentials";
 
@@ -11,7 +12,7 @@ export async function createAction(
   formData: FormData,
 ): Promise<CreateState> {
   const actor = await requireActor();
-  const result = await createApiCredential(actor, String(formData.get("name") ?? ""));
+  const result = await createApiCredential(actor, formText(formData, "name"));
   if (!result.ok) {
     return { error: result.error };
   }
@@ -21,6 +22,6 @@ export async function createAction(
 
 export async function revokeAction(formData: FormData): Promise<void> {
   const actor = await requireActor();
-  await revokeApiCredential(actor, String(formData.get("id") ?? ""));
+  await revokeApiCredential(actor, formText(formData, "id"));
   revalidatePath("/account/api-credentials");
 }

@@ -14,7 +14,7 @@ export async function hitRateLimit(
     VALUES (${bucket}, ${windowStart.toISOString()}, 1)
     ON CONFLICT (bucket, window_start) DO UPDATE SET hits = rate_limits.hits + 1
     RETURNING hits`);
-  return Number(result.rows[0]?.hits ?? 0);
+  return result.rows[0]?.hits ?? 0;
 }
 
 /** Removes windows older than `before`. */

@@ -7,16 +7,16 @@ import { hash, verify } from "@node-rs/argon2";
 // Registration and the sign-in of Better Auth both use these two functions.
 const argon2Options = { memoryCost: 65_536, timeCost: 3, parallelism: 1, outputLen: 32 };
 
-export function hashPassword(password: string): Promise<string> {
-  return hash(password, argon2Options);
+export async function hashPassword(password: string): Promise<string> {
+  return await hash(password, argon2Options);
 }
 
-export function verifyPassword({
+export async function verifyPassword({
   hash: phc,
   password,
 }: {
   hash: string;
   password: string;
 }): Promise<boolean> {
-  return verify(phc, password);
+  return await verify(phc, password);
 }

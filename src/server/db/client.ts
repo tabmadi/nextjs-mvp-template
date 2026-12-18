@@ -14,9 +14,7 @@ const state = globalThis as typeof globalThis & {
 };
 
 function getPool(): Pool {
-  if (!state.pool) {
-    state.pool = new Pool({ connectionString: env().DATABASE_URL });
-  }
+  state.pool ??= new Pool({ connectionString: env().DATABASE_URL });
   return state.pool;
 }
 

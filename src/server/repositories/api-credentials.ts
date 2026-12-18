@@ -17,8 +17,11 @@ export async function insertApiCredential(
   return insertedRow(await db.insert(apiCredentials).values(values).returning());
 }
 
-export function listApiCredentials(db: Database, organizationId: string): Promise<ApiCredential[]> {
-  return db
+export async function listApiCredentials(
+  db: Database,
+  organizationId: string,
+): Promise<ApiCredential[]> {
+  return await db
     .select()
     .from(apiCredentials)
     .where(eq(apiCredentials.organizationId, organizationId))

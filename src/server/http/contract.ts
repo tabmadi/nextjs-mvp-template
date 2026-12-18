@@ -24,13 +24,11 @@ type ReplyFn<C extends Contract> = <S extends keyof C["responses"] & number>(
 ) => Reply;
 
 function replyFor<C extends Contract>(contract: C): ReplyFn<C> {
-  return (status, body) => {
-    const schema = contract.responses[status];
-    if (!schema) {
-      throw new Error(`Status ${status} is not in the contract of ${contract.path}.`);
-    }
-    return { status, body: schema.parse(body), [filtered]: true };
-  };
+  return (status, body) => ({
+    status,
+    body: contract.responses[status].parse(body),
+    [filtered]: true,
+  });
 }
 
 export function readRoute<const C extends Contract>(
@@ -65,9 +63,14 @@ export function writeRoute<const C extends WriteContract>(
     if (!parsed.success) {
       return apiError(422, "invalid_request", z.prettifyError(parsed.error));
     }
+    // safeParse succeeded, but TypeScript loses the output type of a generic schema.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     const input = parsed.data as z.output<C["body"]>;
-    return idempotent(request, actor, text, (db) =>
-      handler({ actor, input, db, reply: replyFor(contract) }),
+    return await idempotent(
+      request,
+      actor,
+      text,
+      async (db) => await handler({ actor, input, db, reply: replyFor(contract) }),
     );
   });
 }

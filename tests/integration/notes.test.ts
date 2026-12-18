@@ -37,6 +37,8 @@ describe("recentNotes", () => {
 
   it("NOTE-007 refuses an actor whose role does not allow reading", async () => {
     const alice = await registerActor("alice@example.com");
+    // The test sends a role that the type does not allow.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     const outsider = { ...alice, role: "guest" as never };
     expect(() => recentNotes(outsider)).toThrow(ForbiddenError);
   });

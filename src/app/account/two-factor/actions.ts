@@ -3,6 +3,7 @@
 import { isAPIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { RedirectType, redirect } from "next/navigation";
+import { formText } from "@/app/form-text";
 import { getAuth, requireActor } from "@/auth";
 import { CODE_WRONG, normalizeCode } from "@/server/domain/two-factor";
 import { codeError, type Enrolment, enrolmentView } from "@/server/services/two-factor";
@@ -14,7 +15,7 @@ export type DisableState = { error: string | null };
 /** The password proves the person at this session before a new second factor is set. */
 export async function startAction(_previous: EnrolState, formData: FormData): Promise<EnrolState> {
   await requireActor();
-  const password = String(formData.get("password") ?? "");
+  const password = formText(formData, "password");
   if (!password) {
     return { error: "Enter your password." };
   }
@@ -38,7 +39,7 @@ export async function startAction(_previous: EnrolState, formData: FormData): Pr
 /** The first code turns the second factor on. The guard of ADR-0304 then ends older sessions. */
 export async function confirmAction(_previous: CodeState, formData: FormData): Promise<CodeState> {
   await requireActor();
-  const code = normalizeCode(String(formData.get("code") ?? ""));
+  const code = normalizeCode(formText(formData, "code"));
   if (!code) {
     return { error: CODE_WRONG };
   }
@@ -51,7 +52,7 @@ export async function confirmAction(_previous: CodeState, formData: FormData): P
     }
     throw error;
   }
-  redirect("/account/two-factor", RedirectType.replace);
+  return redirect("/account/two-factor", RedirectType.replace);
 }
 
 export async function disableAction(
@@ -59,7 +60,7 @@ export async function disableAction(
   formData: FormData,
 ): Promise<DisableState> {
   await requireActor();
-  const password = String(formData.get("password") ?? "");
+  const password = formText(formData, "password");
   if (!password) {
     return { error: "Enter your password." };
   }
@@ -71,5 +72,5 @@ export async function disableAction(
     }
     throw error;
   }
-  redirect("/account/two-factor", RedirectType.replace);
+  return redirect("/account/two-factor", RedirectType.replace);
 }

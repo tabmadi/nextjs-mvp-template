@@ -92,7 +92,9 @@ it("API-013 the OpenAPI document needs a credential and holds every endpoint", a
     .map(({ method, path }) => `${method} ${path}`)
     .sort((a, b) => a.localeCompare(b));
   const documented = Object.entries(document.paths).flatMap(([path, methods]) =>
-    Object.keys(methods as object).map((method) => `${method} ${path}`),
+    Object.keys(typeof methods === "object" && methods !== null ? methods : {}).map(
+      (method) => `${method} ${path}`,
+    ),
   );
   expect(documented.sort()).toEqual(declared);
 
