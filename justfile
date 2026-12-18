@@ -76,9 +76,9 @@ db-new name: in-shell
 full-tier:
     nix build .#checks.x86_64-linux.full-tier --no-link --print-build-logs
 
-# Run the unit tests
+# Run the unit tests, with the coverage floor of vitest.config.ts
 test *args: in-shell
-    NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project unit {{ args }}
+    NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project unit --coverage {{ args }}
 
 # Make an empty test database in the local PostgreSQL
 db-test-up: db-up
@@ -90,7 +90,7 @@ db-test-down: in-shell
     if pg_ctl -D {{ pg_dir }} status >/dev/null; then dropdb {{ pg }} --if-exists app_test; fi
 
 # Run the database tests against TEST_DATABASE_URL, after the migrations
-test-db: in-shell
+test-integration: in-shell
     test -n "${TEST_DATABASE_URL:-}" || { echo "TEST_DATABASE_URL is not set. Copy .env.example to .env." >&2; exit 1; }
     dbmate --env TEST_DATABASE_URL up
     NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project database

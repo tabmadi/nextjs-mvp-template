@@ -13,6 +13,13 @@ export default defineConfig({
   },
   test: {
     maxWorkers: 2,
+    // The unit suite holds a coverage floor. A floor only rises.
+    coverage: {
+      provider: "v8",
+      include: ["src/**"],
+      exclude: ["**/*.test.{ts,tsx}"],
+      thresholds: { lines: 22, statements: 22 },
+    },
     projects: [
       {
         extends: true,

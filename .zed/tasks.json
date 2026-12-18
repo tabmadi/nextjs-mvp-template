@@ -6,5 +6,5 @@
   { "label": "just format", "command": "just format" },
   { "label": "just lint", "command": "just lint" },
   { "label": "just test", "command": "just test" },
-  { "label": "just test-db", "command": "just test-db" }
+  { "label": "just test-integration", "command": "just test-integration" }
 ]

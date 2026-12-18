@@ -37,7 +37,7 @@ If a `template/` folder exists, read `template/AGENTS.md` before anything else.
 | --- | --- | --- |
 | A route, page, or component | [0400](docs/adr/0400-frontend.md) | `just lint-ts` |
 | Business logic | [0300](docs/adr/0300-data.md). The `src/server/domain` rule is the load-bearing one | `just test` |
-| The schema, a migration, a repository, or a service | [0300](docs/adr/0300-data.md) | `just db-migrate`, `just test-db` |
+| The schema, a migration, a repository, or a service | [0300](docs/adr/0300-data.md) | `just db-migrate`, `just test-integration` |
 | Any user-facing copy | the Simple English profile in [0001](docs/adr/0001-documentation-conventions.md#simple-english) | `just lint-ts` |
 | What the app does | [0602](docs/adr/0602-behaviour-requirements.md), then the file of the module in `docs/requirements/` | `just lint-prose`, `just test` |
 | A document, an ADR, or a comment | [0001](docs/adr/0001-documentation-conventions.md) with its Simple English profile, and `_template.md` for a new ADR | `just lint-md` |

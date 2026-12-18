@@ -160,10 +160,10 @@
             '';
             test =
               check "test" [ ]
-                "NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project unit";
+                "NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project unit --coverage";
             # The database tests run against a PostgreSQL that lives only inside the check.
-            test-db =
-              check "test-db"
+            test-integration =
+              check "test-integration"
                 [
                   pkgs.dbmate
                   pkgs.postgresql_19
