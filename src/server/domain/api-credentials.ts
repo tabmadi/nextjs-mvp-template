@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 
+const BEARER = /^Bearer (?<key>sk_[A-Za-z0-9_-]{20,})$/u;
+
 export const API_CREDENTIAL_PREFIX = "sk_";
 
 export type NewApiCredential = { secret: string; hash: string; displayPrefix: string };
@@ -18,6 +20,5 @@ export const API_CREDENTIAL_NAME_MAX = 60;
 
 /** The secret of an `Authorization: Bearer sk_...` header, or null. */
 export function bearerCredential(header: string | null): string | null {
-  const match = header?.match(/^Bearer (sk_[A-Za-z0-9_-]{20,})$/);
-  return match?.[1] ?? null;
+  return header?.match(BEARER)?.groups?.["key"] ?? null;
 }

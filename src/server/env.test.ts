@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test as it } from "vitest";
 import { parseEnv } from "./env";
 
 const valid = {
@@ -8,7 +8,7 @@ const valid = {
 };
 
 describe("environment", () => {
-  test("ENV-001 names every faulty variable at once, never its value", () => {
+  it("ENV-001 names every faulty variable at once, never its value", () => {
     const secret = "short-secret";
     const port = "smtp-port-value";
     let message = "";
@@ -26,19 +26,19 @@ describe("environment", () => {
     expect(message).not.toContain(port);
   });
 
-  test("ENV-002 treats an empty variable as not set", () => {
+  it("ENV-002 treats an empty variable as not set", () => {
     expect(() => parseEnv({ ...valid, AUTH_SECRET: "  " })).toThrow("AUTH_SECRET is not set");
     expect(parseEnv({ ...valid, SMTP_HOST: "", SMTP_PORT: "" }).SMTP_PORT).toBe(587);
   });
 
-  test("ENV-003 applies the defaults of the optional variables", () => {
+  it("ENV-003 applies the defaults of the optional variables", () => {
     const env = parseEnv(valid);
     expect(env.SMTP_PORT).toBe(587);
     expect(env.SMTP_HOST).toBeUndefined();
     expect(env.TRUSTED_PROXY_RANGES).toEqual([]);
   });
 
-  test("ENV-004 reads typed values", () => {
+  it("ENV-004 reads typed values", () => {
     const env = parseEnv({
       ...valid,
       SMTP_PORT: "465",

@@ -5,6 +5,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  // biome-ignore lint/suspicious/noDeprecatedImports: only one overload is deprecated, and this file calls the object form.
   primaryKey,
   text,
   timestamp,

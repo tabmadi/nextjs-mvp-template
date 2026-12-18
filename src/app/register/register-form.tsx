@@ -29,7 +29,7 @@ export function RegisterForm() {
               required
               className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700"
             />
-            {error && <span className="text-red-600">{error}</span>}
+            {error ? <span className="text-red-600">{error}</span> : null}
           </label>
         );
       })}

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test as it, vi } from "vitest";
 import { GET, POST } from "@/app/api/v1/notes/route";
 import { type Database, getDb } from "@/server/db/client";
 import { notes } from "@/server/db/schema";
@@ -18,18 +18,24 @@ beforeEach(resetDatabase);
 async function credential() {
   const owner = await registerActor("owner@example.com");
   const created = await createApiCredential(owner, "CI");
-  if (!created.ok) throw new Error(created.error);
+  if (!created.ok) {
+    throw new Error(created.error);
+  }
   return { owner, secret: created.secret };
 }
 
 function request(method: string, secret: string | null, body?: unknown, key?: string) {
   const headers = new Headers({ "content-type": "application/json" });
-  if (secret) headers.set("authorization", `Bearer ${secret}`);
-  if (key) headers.set("idempotency-key", key);
+  if (secret) {
+    headers.set("authorization", `Bearer ${secret}`);
+  }
+  if (key) {
+    headers.set("idempotency-key", key);
+  }
   return new Request("http://localhost/api/v1/notes", {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 }
 
@@ -47,20 +53,20 @@ function countNotes() {
 }
 
 describe("API credentials", () => {
-  test("ACC-020 the database holds no secret of a credential", async () => {
+  it("ACC-020 the database holds no secret of a credential", async () => {
     const { owner, secret } = await credential();
     const rows = await getDb().execute(sql`SELECT * FROM api_credentials`);
     expect(JSON.stringify(rows.rows).includes(secret)).toBe(false);
     expect((await listApiCredentials(owner))[0]?.displayPrefix).toBe(secret.slice(0, 10));
   });
 
-  test("API-001 a credential acts as a member of its organization", async () => {
+  it("API-001 a credential acts as a member of its organization", async () => {
     const { owner, secret } = await credential();
     const actor = await authenticateApiCredential(secret);
     expect(actor).toMatchObject({ organizationId: owner.organizationId, role: "member" });
   });
 
-  test("API-002 a revoked credential and a missing credential get 401", async () => {
+  it("API-002 a revoked credential and a missing credential get 401", async () => {
     const { owner, secret } = await credential();
     const [row] = await listApiCredentials(owner);
     expect(await revokeApiCredential(owner, String(row?.id))).toBe(true);
@@ -72,7 +78,7 @@ describe("API credentials", () => {
 });
 
 describe("the notes API", () => {
-  test("API-003 a POST creates a note, and a GET lists it", async () => {
+  it("API-003 a POST creates a note, and a GET lists it", async () => {
     const { secret } = await credential();
     const created = await POST(request("POST", secret, { title: "First", body: "Text" }));
     expect(created.status).toBe(201);
@@ -80,7 +86,7 @@ describe("the notes API", () => {
     expect(listed.data.map((note: { title: string }) => note.title)).toEqual(["First"]);
   });
 
-  test("API-004 a retry with the same Idempotency-Key and body returns the first response", async () => {
+  it("API-004 a retry with the same Idempotency-Key and body returns the first response", async () => {
     const { secret } = await credential();
     const first = await POST(request("POST", secret, { title: "Once", body: "Text" }, "key-1"));
     const again = await POST(request("POST", secret, { title: "Once", body: "Text" }, "key-1"));
@@ -89,7 +95,7 @@ describe("the notes API", () => {
     expect(await countNotes()).toBe(1);
   });
 
-  test("API-005 an Idempotency-Key with another body gets 422", async () => {
+  it("API-005 an Idempotency-Key with another body gets 422", async () => {
     const { secret } = await credential();
     await POST(request("POST", secret, { title: "One", body: "Text" }, "key-2"));
     const other = await POST(request("POST", secret, { title: "Two", body: "Text" }, "key-2"));
@@ -97,7 +103,7 @@ describe("the notes API", () => {
     expect(await other.json()).toMatchObject({ error: { code: "idempotency_key_reused" } });
   });
 
-  test("API-006 a retry while the first request runs gets 409", async () => {
+  it("API-006 a retry while the first request runs gets 409", async () => {
     const scope = await noteScope("key-3");
     let finish: () => void = () => undefined;
     const started = Promise.withResolvers<void>();
@@ -115,7 +121,7 @@ describe("the notes API", () => {
     expect(retry.status).toBe(409);
   });
 
-  test("API-007 a server error keeps no work and no response, so a retry runs again", async () => {
+  it("API-007 a server error keeps no work and no response, so a retry runs again", async () => {
     const scope = await noteScope("key-4");
     const failed = await runIdempotent(scope, "{}", async (db) => {
       await addNote(db, scope.organizationId);
@@ -130,7 +136,7 @@ describe("the notes API", () => {
     expect(retry).toEqual({ status: 201, body: { ok: true } });
   });
 
-  test("API-008 work whose response is not saved rolls back, so a retry does it once", async () => {
+  it("API-008 work whose response is not saved rolls back, so a retry does it once", async () => {
     const scope = await noteScope("key-5");
     const operation = async (db: Database) => {
       await addNote(db, scope.organizationId);
@@ -146,7 +152,7 @@ describe("the notes API", () => {
     expect(await countNotes()).toBe(1);
   });
 
-  test("API-004 parallel requests with one Idempotency-Key do the work once", async () => {
+  it("API-004 parallel requests with one Idempotency-Key do the work once", async () => {
     const { secret } = await credential();
     const send = () => POST(request("POST", secret, { title: "Once", body: "Text" }, "key-6"));
     const statuses = (await Promise.all(Array.from({ length: 8 }, send))).map((r) => r.status);
@@ -155,7 +161,7 @@ describe("the notes API", () => {
     expect(await countNotes()).toBe(1);
   });
 
-  test("API-009 one Idempotency-Key on two routes is two writes", async () => {
+  it("API-009 one Idempotency-Key on two routes is two writes", async () => {
     const scope = await noteScope("key-7");
     const operation = async (db: Database) => {
       await addNote(db, scope.organizationId);

@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
 
+const SPACES = /\s/gu;
+const SIX_DIGITS = /^\d{6}$/u;
+const FOUR = /(?<four>.{4})/gu;
+
 /** The name that an authenticator app shows. A project sets its own product name. */
 export const TOTP_ISSUER = "MVP";
 export const TOTP_DIGITS = 6;
@@ -13,8 +17,8 @@ export const CODE_LIMITED = "Too many codes. Wait 5 minutes and try again.";
 
 /** The six digits of a code, or null. A space inside the code is allowed. */
 export function normalizeCode(code: string): string | null {
-  const clean = code.replace(/\s/g, "");
-  return /^\d{6}$/.test(clean) ? clean : null;
+  const clean = code.replace(SPACES, "");
+  return SIX_DIGITS.test(clean) ? clean : null;
 }
 
 export function usedCodeHash(userId: string, code: string): Buffer {
@@ -24,5 +28,5 @@ export function usedCodeHash(userId: string, code: string): Buffer {
 /** The base32 key of an otpauth URI, in groups of four for manual entry. */
 export function manualKey(totpUri: string): string {
   const secret = new URL(totpUri).searchParams.get("secret") ?? "";
-  return secret.replace(/(.{4})/g, "$1 ").trim();
+  return secret.replace(FOUR, "$<four> ").trim();
 }

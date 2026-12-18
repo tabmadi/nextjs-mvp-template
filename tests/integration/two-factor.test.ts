@@ -1,7 +1,7 @@
 import { createOTP } from "@better-auth/utils/otp";
 import { symmetricDecrypt } from "better-auth/crypto";
 import { sql } from "drizzle-orm";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test as it } from "vitest";
 import { createAuth } from "@/server/auth";
 import { getDb } from "@/server/db/client";
 import { registerActor, resetDatabase } from "../helpers";
@@ -24,8 +24,11 @@ function cookieHeader(response: Headers, previous = ""): Headers {
     const [pair = ""] = line.split(";");
     const at = pair.indexOf("=");
     const value = pair.slice(at + 1);
-    if (value) jar.set(pair.slice(0, at), value);
-    else jar.delete(pair.slice(0, at));
+    if (value) {
+      jar.set(pair.slice(0, at), value);
+    } else {
+      jar.delete(pair.slice(0, at));
+    }
   }
   return new Headers({ cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; ") });
 }
@@ -81,7 +84,7 @@ const sessionCount = async (userId: string) => {
 };
 
 describe("second factor", () => {
-  test("ACC-022 the stored secret is encrypted", async () => {
+  it("ACC-022 the stored secret is encrypted", async () => {
     const { userId, secret } = await enrolledUser();
     const rows = await getDb().execute<{ secret: string }>(
       sql`SELECT secret FROM two_factors WHERE user_id = ${userId}`,
@@ -89,14 +92,14 @@ describe("second factor", () => {
     expect(String(rows.rows[0]?.secret).includes(secret)).toBe(false);
   });
 
-  test("ACC-023 enrolment ends every older session of the user", async () => {
+  it("ACC-023 enrolment ends every older session of the user", async () => {
     const { auth, userId, session, staleSession } = await enrolledUser();
     expect(await auth.api.getSession({ headers: staleSession })).toBeNull();
     expect((await auth.api.getSession({ headers: session }))?.user.id).toBe(userId);
     expect(await sessionCount(userId)).toBe(1);
   });
 
-  test("ACC-024 a password alone creates no session after enrolment", async () => {
+  it("ACC-024 a password alone creates no session after enrolment", async () => {
     const { auth, userId } = await enrolledUser();
     const { body, headers } = await signIn(auth);
     expect(body).toMatchObject({ twoFactorRedirect: true });
@@ -104,7 +107,7 @@ describe("second factor", () => {
     expect(await sessionCount(userId)).toBe(1);
   });
 
-  test("ACC-025 a code works once at sign-in, and a wrong code fails", async () => {
+  it("ACC-025 a code works once at sign-in, and a wrong code fails", async () => {
     const { auth, otp } = await enrolledUser();
     const code = await otp.hotp(counter());
     const first = await signIn(auth);
@@ -123,7 +126,7 @@ describe("second factor", () => {
     ).rejects.toMatchObject({ body: { code: "INVALID_CODE" } });
   });
 
-  test("ACC-026 turning the second factor off needs the password", async () => {
+  it("ACC-026 turning the second factor off needs the password", async () => {
     const { auth, userId, session } = await enrolledUser();
     await expect(
       auth.api.disableTwoFactor({ body: { password: "wrong password!!" }, headers: session }),

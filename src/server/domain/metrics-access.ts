@@ -8,7 +8,9 @@ export function metricsAccessAllowed(
   authorization: string | null,
   expectedToken: string | undefined,
 ): boolean {
-  if (!expectedToken || !authorization?.startsWith("Bearer ")) return false;
+  if (!(expectedToken && authorization?.startsWith("Bearer "))) {
+    return false;
+  }
   const given = Buffer.from(authorization.slice("Bearer ".length));
   const expected = Buffer.from(expectedToken);
   return given.length === expected.length && timingSafeEqual(given, expected);

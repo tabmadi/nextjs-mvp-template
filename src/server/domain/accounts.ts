@@ -1,4 +1,6 @@
 export const PASSWORD_MIN_CHARACTERS = 12;
+
+const PRINTABLE = /^[!-~]+$/u;
 export const PASSWORD_MAX_BYTES = 1024;
 export const NAME_MAX = 100;
 export const PERSONAL_ORGANIZATION_NAME = "Personal workspace";
@@ -10,7 +12,7 @@ export type RegistrationError = { field: keyof RegistrationInput; message: strin
 export function normalizeEmail(email: string): string | null {
   const value = email.trim().toLowerCase();
   const parts = value.split("@");
-  if (parts.length !== 2 || !/^[!-~]+$/.test(value)) {
+  if (parts.length !== 2 || !PRINTABLE.test(value)) {
     return null;
   }
   const [local, domain] = parts;
@@ -62,7 +64,7 @@ export type LoginInput = { email: string; password: string };
 // Login checks presence and the hashing bound only. The password policy applies where a password is set, per ADR-0304.
 export function parseLoginInput(email: string, password: string): LoginInput | null {
   const trimmed = email.trim();
-  if (!trimmed || !password || new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) {
+  if (!(trimmed && password) || new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) {
     return null;
   }
   return { email: trimmed, password };

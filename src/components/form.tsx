@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 // The pieces of the sign-in and account forms, so every form looks and reads the same.
-export const inputClass = "rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700";
 
 export function Field({
   label,

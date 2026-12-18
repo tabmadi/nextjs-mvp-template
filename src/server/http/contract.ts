@@ -26,7 +26,9 @@ type ReplyFn<C extends Contract> = <S extends keyof C["responses"] & number>(
 function replyFor<C extends Contract>(contract: C): ReplyFn<C> {
   return (status, body) => {
     const schema = contract.responses[status];
-    if (!schema) throw new Error(`Status ${status} is not in the contract of ${contract.path}.`);
+    if (!schema) {
+      throw new Error(`Status ${status} is not in the contract of ${contract.path}.`);
+    }
     return { status, body: schema.parse(body), [filtered]: true };
   };
 }
@@ -60,7 +62,9 @@ export function writeRoute<const C extends WriteContract>(
       return apiError(400, "invalid_json", "The body is not JSON.");
     }
     const parsed = contract.body.safeParse(json);
-    if (!parsed.success) return apiError(422, "invalid_request", z.prettifyError(parsed.error));
+    if (!parsed.success) {
+      return apiError(422, "invalid_request", z.prettifyError(parsed.error));
+    }
     const input = parsed.data as z.output<C["body"]>;
     return idempotent(request, actor, text, (db) =>
       handler({ actor, input, db, reply: replyFor(contract) }),

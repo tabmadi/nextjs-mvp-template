@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import { CodeForm } from "@/components/code-form";
-import { Field, inputClass, Notice, SubmitButton } from "@/components/form";
+import { Field, Notice, SubmitButton } from "@/components/form";
+import { inputClass } from "@/components/input-class";
 import { confirmAction, disableAction, type EnrolState, startAction } from "./actions";
 
 function PasswordField() {

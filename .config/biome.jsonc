@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.5/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -39,24 +39,106 @@
     "enabled": true,
     "domains": { "next": "recommended", "react": "recommended" },
     "rules": {
-      "preset": "recommended",
+      // Every Biome rule, including nursery, except the rules that conflict with Next.js or the ADRs.
+      "preset": "all",
       "correctness": {
         // The resolver does not see Next 16 type-only re-exports from next/server.
         "noUnresolvedImports": "off",
+        // Each form appears once on a page, and its literal ids let a <label> point at its control.
+        "useUniqueElementIds": "off",
+        // A Qwik-only rule. This is a React app, per ADR-0400.
+        "useQwikValidLexicalScope": "off",
+        // The bundler resolves path aliases and extensionless specifiers.
+        "useImportExtensions": "off",
+        // Server code reads its configuration from process.env, through src/server/env.ts.
+        "noProcessGlobal": "off",
+        // A React Native rule. This is a React app for the web, per ADR-0400.
+        "noReactNativeRawText": "off",
+        // A Solid.js-only rule. This is a React app, per ADR-0400.
+        "noSolidDestructuredProps": "off",
       },
-      "style": {
-        "noNonNullAssertion": "error",
-        "useConst": "error",
-        "useImportType": "error",
+      "complexity": {
+        // TypeScript's noPropertyAccessFromIndexSignature asks for brackets on an index signature, per ADR-0110.
+        "useLiteralKeys": "off",
+      },
+      "performance": {
+        // A Solid.js-only rule. This is a React app, per ADR-0400.
+        "useSolidForComponent": "off",
       },
       "suspicious": {
-        "noExplicitAny": "error",
+        // A Solid.js-only rule. This is a React app, per ADR-0400.
+        "noReactSpecificProps": "off",
         "noConsole": { "level": "error", "options": { "allow": ["error", "warn"] } },
+      },
+      "style": {
+        // The app has one language and no message catalogue, so a page holds its copy.
+        "noJsxLiterals": "off",
+        // Server code reads its configuration from process.env, through src/server/env.ts.
+        "noProcessEnv": "off",
+        // Database columns and the API use snake_case, per ADR-0300 and ADR-0303.
+        "useNamingConvention": "off",
+        // Next.js declares `metadata` at the top of route files.
+        "useExportsLast": "off",
+        // A limit or a status code is clearer in place than as a named constant used once.
+        "noMagicNumbers": "off",
+        // JSX boolean props and short conditions read clearly in place.
+        "noImplicitBoolean": "off",
+        "noTernary": "off",
+        // `type` for object shapes.
+        "useConsistentTypeDefinitions": { "level": "error", "options": { "style": "type" } },
+        // Next.js route files export route-segment config next to the component. These names are the API of Next.js.
+        "useComponentExportOnlyModules": {
+          "level": "error",
+          "options": { "allowExportNames": ["metadata", "generateMetadata", "viewport", "dynamic", "revalidate"] },
+        },
       },
     },
   },
   // The domain stays pure, per ADR-0300: no React, database client, request type, or database module.
   "overrides": [
+    {
+      // Server code, the tests, and the configs run on Node.js, per ADR-0110. The rule is for code that ships to a browser.
+      "includes": ["src/server/**", "src/app/api/**", "tests/**", "*.config.ts"],
+      "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } },
+    },
+    {
+      // Test code: fixtures look like secrets, a helper asserts for the test that calls it, a test reads in order, and
+      // a describe block holds its cases.
+      "includes": ["tests/**", "**/*.test.ts", "**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "security": { "noSecrets": "off" },
+          "suspicious": { "noMisplacedAssertion": "off" },
+          "performance": { "noAwaitInLoops": "off" },
+          "complexity": { "noExcessiveLinesPerFunction": "off" },
+        },
+      },
+    },
+    {
+      // Drizzle takes the schema module as one object, per ADR-0300.
+      "includes": ["src/server/db/client.ts", "tests/integration/**"],
+      "linter": { "rules": { "performance": { "noNamespaceImport": "off" } } },
+    },
+    {
+      // The service and its repository share function names, so the repository is one namespace.
+      "includes": ["src/server/services/api-credentials.ts"],
+      "linter": { "rules": { "performance": { "noNamespaceImport": "off" } } },
+    },
+    {
+      // Address prefixes and the constant-time comparison work on bits.
+      "includes": ["src/server/domain/webhooks.ts", "src/server/http/client-ip.ts"],
+      "linter": { "rules": { "suspicious": { "noBitwiseOperators": "off" } } },
+    },
+    {
+      // The colour tokens of the app live in this one file.
+      "includes": ["src/app/globals.css"],
+      "linter": { "rules": { "style": { "noHexColors": "off" } } },
+    },
+    {
+      // Next.js route files and configs export by default. These names are the API of Next.js.
+      "includes": ["src/app/**", "**/*.config.{js,cjs,mjs,ts}"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } },
+    },
     {
       "includes": ["src/server/domain/**"],
       "linter": {

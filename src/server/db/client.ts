@@ -8,7 +8,10 @@ import * as schema from "./schema";
 export type Database = NodePgDatabase<typeof schema>;
 
 // The pool lives on globalThis so that the module reloads of `next dev` reuse it.
-const state = globalThis as typeof globalThis & { pool?: Pool; database?: Database };
+const state = globalThis as typeof globalThis & {
+  pool?: Pool | undefined;
+  database?: Database | undefined;
+};
 
 function getPool(): Pool {
   if (!state.pool) {
@@ -42,8 +45,17 @@ export async function withTransaction<T>(operation: (db: Database) => Promise<T>
 }
 
 export async function closeDatabase(): Promise<void> {
-  const pool = state.pool;
+  const { pool } = state;
   state.pool = undefined;
   state.database = undefined;
   await pool?.end();
+}
+
+// An insert with `returning()` gives back one row for each row that it writes. No row means the write did not happen.
+export function insertedRow<T>(rows: T[]): T {
+  const [row] = rows;
+  if (row === undefined) {
+    throw new Error("the insert returned no row");
+  }
+  return row;
 }

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test as it } from "vitest";
 import { getDb } from "@/server/db/client";
 import { allowAttempt } from "@/server/services/rate-limit";
 
@@ -8,7 +8,7 @@ beforeEach(async () => {
 });
 
 describe("allowAttempt", () => {
-  test("SEC-006 refuses the attempt after the limit and stores no raw key", async () => {
+  it("SEC-006 refuses the attempt after the limit and stores no raw key", async () => {
     const rule = { limit: 2, windowSeconds: 3600 };
     expect(await allowAttempt("login", "person@example.com", rule)).toBe(true);
     expect(await allowAttempt("login", "person@example.com", rule)).toBe(true);

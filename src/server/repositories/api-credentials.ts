@@ -1,7 +1,7 @@
 import "server-only";
 
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
-import type { Database } from "../db/client";
+import { type Database, insertedRow } from "../db/client";
 import { type ApiCredential, apiCredentials, idempotencyKeys } from "../db/schema";
 
 export async function insertApiCredential(
@@ -14,8 +14,7 @@ export async function insertApiCredential(
     createdBy: string;
   },
 ): Promise<ApiCredential> {
-  const [row] = await db.insert(apiCredentials).values(values).returning();
-  return row;
+  return insertedRow(await db.insert(apiCredentials).values(values).returning());
 }
 
 export function listApiCredentials(db: Database, organizationId: string): Promise<ApiCredential[]> {

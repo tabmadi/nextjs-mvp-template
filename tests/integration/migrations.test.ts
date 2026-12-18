@@ -2,10 +2,13 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test as it } from "vitest";
+
+// pg_dump writes a random token in these lines.
+const RESTRICT = /^\\(?:un)?restrict .*$/gmu;
 
 // Each migration runs, rolls back, and runs again in its own database, per ADR-0300.
-const url = new URL(String(process.env.TEST_DATABASE_URL));
+const url = new URL(String(process.env["TEST_DATABASE_URL"]));
 url.pathname += "_rollback";
 
 let folder = "";
@@ -39,8 +42,7 @@ function schema(): string {
     "--exclude-table=schema_migrations",
     url.href,
   ]);
-  // pg_dump writes a random token in these lines.
-  return dump.replace(/^\\(un)?restrict .*$/gm, "");
+  return dump.replace(RESTRICT, "");
 }
 
 function checkRollback(source: string): number {
@@ -60,11 +62,11 @@ function checkRollback(source: string): number {
   return files.length;
 }
 
-test("every migration rolls back and runs again", () => {
+it("every migration rolls back and runs again", () => {
   expect(checkRollback("db/migrations")).toBeGreaterThan(0);
 });
 
-test.each([
+it.each([
   ["leaves a type behind", "CREATE TABLE a (); CREATE TYPE b AS ENUM ('x');", "DROP TABLE a;"],
   ["has an empty rollback", "CREATE TABLE a ();", ""],
   ["has a rollback that fails", "CREATE TABLE a ();", "DROP TABLE b;"],

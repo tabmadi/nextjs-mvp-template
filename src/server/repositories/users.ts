@@ -1,12 +1,11 @@
 import "server-only";
 
 import { eq } from "drizzle-orm";
-import type { Database } from "../db/client";
+import { type Database, insertedRow } from "../db/client";
 import { accounts, type NewUser, sessions, type User, users } from "../db/schema";
 
 export async function insertUser(db: Database, values: NewUser): Promise<User> {
-  const [user] = await db.insert(users).values(values).returning();
-  return user;
+  return insertedRow(await db.insert(users).values(values).returning());
 }
 
 export async function findUserById(db: Database, id: string): Promise<User | undefined> {

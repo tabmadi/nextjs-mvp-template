@@ -15,7 +15,9 @@ export const GET = readRoute(listNotesContract, async ({ actor, reply }) =>
 
 export const POST = writeRoute(createNoteContract, async ({ actor, input, db, reply }) => {
   const result = await createNote(actor, input, db);
-  if (result.ok) return reply(201, view(result.note));
+  if (result.ok) {
+    return reply(201, view(result.note));
+  }
   return reply(422, {
     error: { code: "invalid_note", message: result.errors[0]?.message ?? "" },
   });

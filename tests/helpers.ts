@@ -9,8 +9,12 @@ export async function resetDatabase(): Promise<void> {
 
 export async function registerActor(email: string): Promise<Actor> {
   const result = await register({ name: "Test User", email, password: "correct horse battery" });
-  if (!result.ok) throw new Error(`Registration failed: ${JSON.stringify(result.errors)}`);
+  if (!result.ok) {
+    throw new Error(`Registration failed: ${JSON.stringify(result.errors)}`);
+  }
   const actor = await actorFor(result.userId);
-  if (!actor) throw new Error("Registration created no membership.");
+  if (!actor) {
+    throw new Error("Registration created no membership.");
+  }
   return actor;
 }

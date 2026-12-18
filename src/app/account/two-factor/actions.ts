@@ -15,16 +15,22 @@ export type DisableState = { error: string | null };
 export async function startAction(_previous: EnrolState, formData: FormData): Promise<EnrolState> {
   await requireActor();
   const password = String(formData.get("password") ?? "");
-  if (!password) return { error: "Enter your password." };
+  if (!password) {
+    return { error: "Enter your password." };
+  }
   try {
     const result = await getAuth().api.enableTwoFactor({
       body: { password },
       headers: await headers(),
     });
-    if (!("totpURI" in result) || !result.totpURI) return { error: "Setup failed. Try again." };
+    if (!("totpURI" in result && result.totpURI)) {
+      return { error: "Setup failed. Try again." };
+    }
     return { error: null, enrolment: await enrolmentView(result.totpURI) };
   } catch (error) {
-    if (isAPIError(error)) return { error: "The password is wrong." };
+    if (isAPIError(error)) {
+      return { error: "The password is wrong." };
+    }
     throw error;
   }
 }
@@ -33,12 +39,16 @@ export async function startAction(_previous: EnrolState, formData: FormData): Pr
 export async function confirmAction(_previous: CodeState, formData: FormData): Promise<CodeState> {
   await requireActor();
   const code = normalizeCode(String(formData.get("code") ?? ""));
-  if (!code) return { error: CODE_WRONG };
+  if (!code) {
+    return { error: CODE_WRONG };
+  }
   try {
     await getAuth().api.verifyTOTP({ body: { code }, headers: await headers() });
   } catch (error) {
     const message = codeError(error);
-    if (message) return { error: message };
+    if (message) {
+      return { error: message };
+    }
     throw error;
   }
   redirect("/account/two-factor", RedirectType.replace);
@@ -50,11 +60,15 @@ export async function disableAction(
 ): Promise<DisableState> {
   await requireActor();
   const password = String(formData.get("password") ?? "");
-  if (!password) return { error: "Enter your password." };
+  if (!password) {
+    return { error: "Enter your password." };
+  }
   try {
     await getAuth().api.disableTwoFactor({ body: { password }, headers: await headers() });
   } catch (error) {
-    if (isAPIError(error)) return { error: "The password is wrong." };
+    if (isAPIError(error)) {
+      return { error: "The password is wrong." };
+    }
     throw error;
   }
   redirect("/account/two-factor", RedirectType.replace);

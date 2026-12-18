@@ -13,7 +13,7 @@ export function apiError(
   message: string,
   headers?: HeadersInit,
 ): Response {
-  return Response.json({ error: { code, message } }, { status, headers });
+  return Response.json({ error: { code, message } }, { status, ...(headers ? { headers } : {}) });
 }
 
 const API_RATE_LIMIT = { limit: 300, windowSeconds: 60 };
@@ -33,7 +33,9 @@ export function withApiCredential(handler: Handler) {
       );
     }
     const actor = await authenticateApiCredential(secret);
-    if (!actor) return apiError(401, "unauthenticated", "This credential is unknown or revoked.");
+    if (!actor) {
+      return apiError(401, "unauthenticated", "This credential is unknown or revoked.");
+    }
     if (!(await allowAttempt("api:credential", actor.credentialId, API_RATE_LIMIT))) {
       return apiError(429, "rate_limited", "Too many requests. Retry in one minute.", {
         "retry-after": "60",
@@ -73,6 +75,6 @@ export async function idempotent(
     : await runWrite(operation);
   return Response.json(result.body, {
     status: result.status,
-    headers: key ? { "idempotency-key": key } : undefined,
+    ...(key ? { headers: { "idempotency-key": key } } : {}),
   });
 }

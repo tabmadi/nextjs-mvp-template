@@ -20,13 +20,17 @@ export async function forgotAction(
   formData: FormData,
 ): Promise<ForgotState> {
   const email = normalizeEmail(String(formData.get("email") ?? ""));
-  if (!email) return { sent: false, error: "Enter your email." };
+  if (!email) {
+    return { sent: false, error: "Enter your email." };
+  }
   const requestHeaders = await headers();
   const ip = clientIpFromHeaders(requestHeaders, env().TRUSTED_PROXY_RANGES) ?? "unknown";
   const allowed =
     (await allowAttempt("forgot:ip", ip, RATE_LIMITS.forgotPerIp)) &&
     (await allowAttempt("forgot:email", email, RATE_LIMITS.forgotPerEmail));
-  if (!allowed) return { sent: false, error: LIMITED };
+  if (!allowed) {
+    return { sent: false, error: LIMITED };
+  }
   await getAuth().api.requestPasswordReset({ body: { email }, headers: requestHeaders });
   return { sent: true, error: null };
 }
@@ -42,17 +46,23 @@ export async function resetAction(_previous: ResetState, formData: FormData): Pr
   }
   // The email is not known before the token is used, so the policy checks the password alone here.
   const problem = passwordError(password, "");
-  if (problem) return { error: problem };
+  if (problem) {
+    return { error: problem };
+  }
   const requestHeaders = await headers();
   const ip = clientIpFromHeaders(requestHeaders, env().TRUSTED_PROXY_RANGES) ?? "unknown";
-  if (!(await allowAttempt("reset:ip", ip, RATE_LIMITS.resetPerIp))) return { error: LIMITED };
+  if (!(await allowAttempt("reset:ip", ip, RATE_LIMITS.resetPerIp))) {
+    return { error: LIMITED };
+  }
   try {
     await getAuth().api.resetPassword({
       body: { token, newPassword: password },
       headers: requestHeaders,
     });
   } catch (error) {
-    if (isAPIError(error)) return { error: "This link expired or was used. Ask for a new link." };
+    if (isAPIError(error)) {
+      return { error: "This link expired or was used. Ask for a new link." };
+    }
     throw error;
   }
   redirect("/login?reset=1", RedirectType.replace);

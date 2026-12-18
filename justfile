@@ -98,7 +98,7 @@ test-integration: in-shell
 # Biome, the TypeScript compiler after the route types, and the type-aware rules of Oxlint, per ADR-0110
 lint-ts: in-shell
     bun run next typegen
-    biome check --config-path .config .
+    biome check --config-path .config --error-on-warnings .
     bun run tsc --noEmit
     just lint-types
 
@@ -155,6 +155,10 @@ cache-push: in-shell
 # Make the labels of the forge match .github/labels.yml, per ADR-0101. It deletes every other label
 labels: in-shell
     tabkit-labels --prune
+
+# Make the ruleset of master on GitHub match .github/ruleset.json, per ADR-0212
+ruleset: in-shell
+    tabkit-ruleset
 
 # The pull request title, which becomes the squash commit, per ADR-0101
 lint-pr-title: in-shell

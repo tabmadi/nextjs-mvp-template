@@ -15,11 +15,18 @@ export async function enrolmentView(totpUri: string): Promise<Enrolment> {
 
 /** The message for a failed code check of Better Auth, or null for another error. */
 export function codeError(error: unknown): string | null {
-  if (!isAPIError(error)) return null;
+  if (!isAPIError(error)) {
+    return null;
+  }
   const code = String(error.body?.code);
-  if (code === "INVALID_TWO_FACTOR_COOKIE") return "Your sign-in expired. Sign in again.";
-  if (["TOTP_RATE_LIMITED", "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE"].includes(code))
+  if (code === "INVALID_TWO_FACTOR_COOKIE") {
+    return "Your sign-in expired. Sign in again.";
+  }
+  if (["TOTP_RATE_LIMITED", "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE"].includes(code)) {
     return CODE_LIMITED;
-  if (code.includes("LOCKED")) return CODE_LIMITED;
+  }
+  if (code.includes("LOCKED")) {
+    return CODE_LIMITED;
+  }
   return CODE_WRONG;
 }

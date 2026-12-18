@@ -21,7 +21,7 @@ const schema = z.object({
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z
     .string()
-    .regex(/^\d+$/, "must be a whole number")
+    .regex(/^\d+$/u, "must be a whole number")
     .transform(Number)
     .pipe(z.number().int().min(1, "must be a port").max(65_535, "must be a port"))
     .default(587),

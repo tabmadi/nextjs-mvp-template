@@ -1,8 +1,10 @@
 import { is, sql } from "drizzle-orm";
 import { getTableConfig, isPgEnum, PgTable } from "drizzle-orm/pg-core";
-import { expect, test } from "vitest";
+import { expect, test as it } from "vitest";
 import { getDb } from "@/server/db/client";
 import * as schema from "@/server/db/schema";
+
+const NUMERIC = /\((?<precision>\d+), (?<scale>\d+)\)/u;
 
 // The migrations are the authority, per ADR-0300. The Drizzle schema must state the same facts.
 const values: unknown[] = Object.values(schema);
@@ -10,17 +12,17 @@ const tables = values.filter((value): value is PgTable => is(value, PgTable)).ma
 
 async function lines(query: ReturnType<typeof sql>): Promise<string[]> {
   const { rows } = await getDb().execute<{ line: string }>(query);
-  return rows.map((row) => row.line).sort();
+  return rows.map((row) => row.line).sort((a, b) => a.localeCompare(b));
 }
 
-test("the Drizzle columns match the migrated database", async () => {
+it("the Drizzle columns match the migrated database", async () => {
   const declared = tables.flatMap(({ name, columns }) =>
     columns.map((column) => {
       // Drizzle writes numeric(20, 4), and PostgreSQL writes numeric(20,4).
       const type = column
         .getSQLType()
         .replace("timestamp with time zone", "timestamptz")
-        .replace(/\((\d+), (\d+)\)/, "($1,$2)");
+        .replace(NUMERIC, "($<precision>,$<scale>)");
       return [name, column.name, type, column.notNull, column.hasDefault].join(" ");
     }),
   );
@@ -31,10 +33,10 @@ test("the Drizzle columns match the migrated database", async () => {
     FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
     WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p')
       AND a.attnum > 0 AND NOT a.attisdropped AND c.relname <> 'schema_migrations'`);
-  expect(declared.sort()).toEqual(actual);
+  expect(declared.sort((a, b) => a.localeCompare(b))).toEqual(actual);
 });
 
-test("the Drizzle primary keys match the migrated database", async () => {
+it("the Drizzle primary keys match the migrated database", async () => {
   const declared = tables.map(({ name, columns, primaryKeys }) => {
     const key = primaryKeys[0]?.columns ?? columns.filter((column) => column.primary);
     return `${name} ${key.map((column) => column.name).join()}`;
@@ -48,14 +50,14 @@ test("the Drizzle primary keys match the migrated database", async () => {
     WHERE p.contype = 'p' AND c.relnamespace = 'public'::regnamespace
       AND c.relname <> 'schema_migrations'
     GROUP BY c.relname`);
-  expect(declared.sort()).toEqual(actual);
+  expect(declared.sort((a, b) => a.localeCompare(b))).toEqual(actual);
 });
 
-test("the Drizzle enums match the migrated database", async () => {
+it("the Drizzle enums match the migrated database", async () => {
   const declared = values.filter(isPgEnum).map((e) => `${e.enumName} ${e.enumValues.join()}`);
   const actual = await lines(sql`
     SELECT t.typname || ' ' || string_agg(e.enumlabel, ',' ORDER BY e.enumsortorder) AS line
     FROM pg_type t JOIN pg_enum e ON e.enumtypid = t.oid
     WHERE t.typnamespace = 'public'::regnamespace GROUP BY t.typname`);
-  expect(declared.sort()).toEqual(actual);
+  expect(declared.sort((a, b) => a.localeCompare(b))).toEqual(actual);
 });

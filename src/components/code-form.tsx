@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { Field, inputClass, Notice, SubmitButton } from "./form";
+import { Field, Notice, SubmitButton } from "./form";
+import { inputClass } from "./input-class";
 
 type CodeState = { error: string | null };
 

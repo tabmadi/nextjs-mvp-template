@@ -1,15 +1,13 @@
 import "server-only";
 
 import { asc, eq } from "drizzle-orm";
-import type { Database } from "../db/client";
+import { type Database, insertedRow } from "../db/client";
 import { type Membership, memberships, organizations } from "../db/schema";
 
 export async function insertOrganization(db: Database, name: string): Promise<{ id: string }> {
-  const [organization] = await db
-    .insert(organizations)
-    .values({ name })
-    .returning({ id: organizations.id });
-  return organization;
+  return insertedRow(
+    await db.insert(organizations).values({ name }).returning({ id: organizations.id }),
+  );
 }
 
 export async function insertMembership(

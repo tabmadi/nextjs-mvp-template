@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { Field, inputClass, Notice, SubmitButton } from "@/components/form";
+import { Field, Notice, SubmitButton } from "@/components/form";
+import { inputClass } from "@/components/input-class";
 import { type ForgotState, forgotAction } from "../actions";
 
 export function ForgotForm() {

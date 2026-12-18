@@ -61,7 +61,9 @@ export async function authenticateApiCredential(
 ): Promise<(Actor & { credentialId: string }) | null> {
   const db = getDb();
   const row = await repo.findActiveCredentialByHash(db, hashApiCredential(secret));
-  if (!row) return null;
+  if (!row) {
+    return null;
+  }
   await repo.touchApiCredential(db, row.id);
   return {
     credentialId: row.id,
@@ -75,8 +77,11 @@ export type IdempotentResponse = { status: number; body: unknown };
 
 /** Carries a server error out of the transaction, so that its work rolls back. */
 class ServerErrorResponse extends Error {
-  constructor(readonly response: IdempotentResponse) {
+  readonly response: IdempotentResponse;
+
+  constructor(response: IdempotentResponse) {
     super("The operation returned a server error.");
+    this.response = response;
   }
 }
 
@@ -91,11 +96,15 @@ export async function runWrite(
   try {
     return await withTransaction(async (db) => {
       const result = await operation(db);
-      if (result.status >= 500) throw new ServerErrorResponse(result);
+      if (result.status >= 500) {
+        throw new ServerErrorResponse(result);
+      }
       return result;
     });
   } catch (error) {
-    if (error instanceof ServerErrorResponse) return error.response;
+    if (error instanceof ServerErrorResponse) {
+      return error.response;
+    }
     throw error;
   }
 }
@@ -126,7 +135,9 @@ export function runIdempotent(
         "This Idempotency-Key was used with another request body.",
       );
     }
-    if (stored) return { status: stored.statusCode, body: stored.response };
+    if (stored) {
+      return { status: stored.statusCode, body: stored.response };
+    }
 
     const result = await operation(db);
     if (result.status < 500) {

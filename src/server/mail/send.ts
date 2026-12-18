@@ -9,7 +9,9 @@ const state = globalThis as typeof globalThis & { mailTransport?: Transporter | 
 
 // Without SMTP_HOST, as on a laptop, mail goes to the log instead.
 function transport(): Transporter | null {
-  if (state.mailTransport !== undefined) return state.mailTransport;
+  if (state.mailTransport !== undefined) {
+    return state.mailTransport;
+  }
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD } = env();
   state.mailTransport = SMTP_HOST
     ? nodemailer.createTransport({

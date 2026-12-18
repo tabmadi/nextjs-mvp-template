@@ -12,7 +12,9 @@ export async function createAction(
 ): Promise<CreateState> {
   const actor = await requireActor();
   const result = await createApiCredential(actor, String(formData.get("name") ?? ""));
-  if (!result.ok) return { error: result.error };
+  if (!result.ok) {
+    return { error: result.error };
+  }
   revalidatePath("/account/api-credentials");
   return { error: null, secret: result.secret };
 }

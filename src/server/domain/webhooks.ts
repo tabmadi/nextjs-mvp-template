@@ -1,6 +1,11 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
 
+const MAPPED_V4 = /^::ffff:(?<v4>\d+\.\d+\.\d+\.\d+)$/u;
+const UNIQUE_LOCAL = /^f[cd]/u;
+const LINK_LOCAL = /^fe[89ab]/u;
+const MULTICAST = /^ff/u;
+
 // Signed webhooks: HMAC-SHA256 over a timestamp and the body, and no delivery to a
 // private, loopback, or link-local address.
 
@@ -27,11 +32,12 @@ export function verifySignature(
   const parts = Object.fromEntries(
     header.split(",").map((part) => part.split("=", 2) as [string, string]),
   );
-  const t = Number(parts.t);
-  if (!Number.isInteger(t) || Math.abs(nowSeconds - t) > TOLERANCE_SECONDS || !parts.v1)
+  const t = Number(parts["t"]);
+  if (!Number.isInteger(t) || Math.abs(nowSeconds - t) > TOLERANCE_SECONDS || !parts["v1"]) {
     return false;
+  }
   const expected = Buffer.from(signatureHeader(secret, body, t).split("v1=")[1] ?? "", "hex");
-  const given = Buffer.from(parts.v1, "hex");
+  const given = Buffer.from(parts["v1"], "hex");
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
@@ -39,7 +45,7 @@ function ipv4Number(ip: string): number {
   return ip.split(".").reduce((acc, octet) => acc * 256 + Number(octet), 0);
 }
 
-const PRIVATE_V4: Array<[string, number]> = [
+const PRIVATE_V4: [string, number][] = [
   ["0.0.0.0", 8],
   ["10.0.0.0", 8],
   ["100.64.0.0", 10],
@@ -58,20 +64,22 @@ export function isPrivateAddress(ip: string): boolean {
   if (isIP(ip) === 4) {
     const value = ipv4Number(ip);
     return PRIVATE_V4.some(([base, bits]) => {
-      const mask = bits === 0 ? 0 : (0xffffffff << (32 - bits)) >>> 0;
+      const mask = bits === 0 ? 0 : (0xff_ff_ff_ff << (32 - bits)) >>> 0;
       return (value & mask) >>> 0 === (ipv4Number(base) & mask) >>> 0;
     });
   }
   if (isIP(ip) === 6) {
     const lower = ip.toLowerCase();
-    const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped?.[1]) return isPrivateAddress(mapped[1]);
+    const mapped = lower.match(MAPPED_V4)?.groups?.["v4"];
+    if (mapped) {
+      return isPrivateAddress(mapped);
+    }
     return (
       lower === "::" ||
       lower === "::1" ||
-      /^f[cd]/.test(lower) ||
-      /^fe[89ab]/.test(lower) ||
-      /^ff/.test(lower) ||
+      UNIQUE_LOCAL.test(lower) ||
+      LINK_LOCAL.test(lower) ||
+      MULTICAST.test(lower) ||
       lower.startsWith("64:ff9b:") ||
       lower.startsWith("2001:db8")
     );
@@ -89,14 +97,20 @@ export function validateWebhookUrl(
   } catch {
     return { ok: false, error: "Enter a full URL that starts with https://." };
   }
-  if (url.protocol !== "https:") return { ok: false, error: "The URL must start with https://." };
-  if (url.username || url.password)
+  if (url.protocol !== "https:") {
+    return { ok: false, error: "The URL must start with https://." };
+  }
+  if (url.username || url.password) {
     return { ok: false, error: "Remove the user name and password from the URL." };
-  if (value.length > 2000) return { ok: false, error: "Use a URL of at most 2000 characters." };
+  }
+  if (value.length > 2000) {
+    return { ok: false, error: "Use a URL of at most 2000 characters." };
+  }
   if (
-    isIP(url.hostname.replace(/^\[|\]$/g, "")) &&
-    isPrivateAddress(url.hostname.replace(/^\[|\]$/g, ""))
-  )
+    isIP(url.hostname.replace(/^\[|\]$/gu, "")) &&
+    isPrivateAddress(url.hostname.replace(/^\[|\]$/gu, ""))
+  ) {
     return { ok: false, error: "The URL points to a private address." };
+  }
   return { ok: true, url: url.toString() };
 }

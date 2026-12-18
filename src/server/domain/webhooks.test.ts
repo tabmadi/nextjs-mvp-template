@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test as it } from "vitest";
 import {
   isPrivateAddress,
   newWebhookSecret,
@@ -11,12 +11,12 @@ describe("webhook signatures", () => {
   const secret = newWebhookSecret();
   const body = JSON.stringify({ id: "e1", type: "payment.paid" });
 
-  test("SEC-007 a receiver accepts what the sender signs", () => {
+  it("SEC-007 a receiver accepts what the sender signs", () => {
     const header = signatureHeader(secret, body, Math.floor(Date.now() / 1000));
     expect(verifySignature(secret, body, header, Math.floor(Date.now() / 1000))).toBe(true);
   });
 
-  test("SEC-007 a changed body, a wrong secret, or an old timestamp fails", () => {
+  it("SEC-007 a changed body, a wrong secret, or an old timestamp fails", () => {
     const now = Math.floor(Date.now() / 1000);
     const header = signatureHeader(secret, body, now);
     expect(verifySignature(secret, `${body} `, header, now)).toBe(false);
@@ -28,7 +28,7 @@ describe("webhook signatures", () => {
 });
 
 describe("isPrivateAddress", () => {
-  test("SEC-008 refuses private, loopback, and link-local addresses", () => {
+  it("SEC-008 refuses private, loopback, and link-local addresses", () => {
     for (const ip of [
       "10.0.0.1",
       "127.0.0.1",
@@ -41,16 +41,18 @@ describe("isPrivateAddress", () => {
       "::ffff:10.0.0.1",
       "0.0.0.0",
       "100.64.0.1",
-    ])
+    ]) {
       expect(isPrivateAddress(ip)).toBe(true);
+    }
   });
 
-  test("SEC-008 accepts public addresses", () => {
-    for (const ip of ["1.1.1.1", "88.99.162.113", "2606:4700:4700::1111"])
+  it("SEC-008 accepts public addresses", () => {
+    for (const ip of ["1.1.1.1", "88.99.162.113", "2606:4700:4700::1111"]) {
       expect(isPrivateAddress(ip)).toBe(false);
+    }
   });
 
-  test("SEC-008 a URL with a private IP or without https is refused", () => {
+  it("SEC-008 a URL with a private IP or without https is refused", () => {
     expect(validateWebhookUrl("https://10.0.0.1/hook").ok).toBe(false);
     expect(validateWebhookUrl("https://127.0.0.1/hook").ok).toBe(false);
     expect(validateWebhookUrl("http://shop.example/hook").ok).toBe(false);

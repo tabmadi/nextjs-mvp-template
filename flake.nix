@@ -154,7 +154,7 @@
             inherit image;
             lint-ts = check "lint-ts" [ pkgs.biome pkgs.oxlint pkgs.just ] ''
               node node_modules/next/dist/bin/next typegen
-              biome ci ${biomeConfig} .
+              biome ci ${biomeConfig} --error-on-warnings .
               node node_modules/typescript/bin/tsc --noEmit
               IN_NIX_SHELL=1 just lint-types
             '';

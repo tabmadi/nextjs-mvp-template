@@ -28,25 +28,33 @@ export function singleUseTotp(): BetterAuthPlugin {
           matcher: (context) => context.path === VERIFY_PATH,
           handler: createAuthMiddleware(async (ctx) => {
             const code = normalizeCode(String(ctx.body?.code ?? ""));
-            if (!code)
+            if (!code) {
               throw new APIError("UNAUTHORIZED", { code: "INVALID_CODE", message: CODE_WRONG });
-            const session = await getSessionFromCtx(ctx);
-            let userId = session?.user.id;
-            if (!userId) {
+            }
+            // Before sign-in, the two-factor challenge cookie names the user. After it, the session does.
+            const challengeUser = async (): Promise<string | undefined> => {
               const cookie = ctx.context.createAuthCookie("two_factor");
               const challenge = await ctx.getSignedCookie(cookie.name, ctx.context.secret);
-              if (!challenge) return;
+              if (!challenge) {
+                return undefined;
+              }
               const row = await ctx.context.internalAdapter.findVerificationValue(challenge);
-              userId = row?.value;
-              if (!userId) return;
+              return row?.value;
+            };
+            const session = await getSessionFromCtx(ctx);
+            const userId = session?.user.id ?? (await challengeUser());
+            if (!userId) {
+              return;
             }
-            if (!(await allowAttempt("totp:user", userId, RATE_LIMITS.totpPerUser)))
+            if (!(await allowAttempt("totp:user", userId, RATE_LIMITS.totpPerUser))) {
               throw new APIError("TOO_MANY_REQUESTS", {
                 code: "TOTP_RATE_LIMITED",
                 message: CODE_LIMITED,
               });
-            if (!(await claimCode(getDb(), userId, code)))
+            }
+            if (!(await claimCode(getDb(), userId, code))) {
               throw new APIError("UNAUTHORIZED", { code: "INVALID_CODE", message: CODE_WRONG });
+            }
             claims.set(ctx.context, {
               userId,
               code,
@@ -60,15 +68,18 @@ export function singleUseTotp(): BetterAuthPlugin {
           matcher: (context) => context.path === VERIFY_PATH,
           handler: createAuthMiddleware(async (ctx) => {
             const claim = claims.get(ctx.context);
-            if (!claim) return;
+            if (!claim) {
+              return;
+            }
             claims.delete(ctx.context);
             if (isAPIError(ctx.context.returned)) {
               await releaseCode(getDb(), claim.userId, claim.code);
               return;
             }
             const fresh = ctx.context.newSession?.session.token;
-            if (claim.activeToken && fresh && fresh !== claim.activeToken)
+            if (claim.activeToken && fresh && fresh !== claim.activeToken) {
               await deleteSessionsExcept(getDb(), claim.userId, fresh);
+            }
           }),
         },
       ],
