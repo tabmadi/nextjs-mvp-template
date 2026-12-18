@@ -19,7 +19,7 @@ Every text you write in this repo follows the Simple English profile in [ADR-000
 - Do not use `e.g.`, `i.e.`, `etc.`, or contractions such as `don't`.
 - Write a citation into the sentence: `..., per [ADR-0300](docs/adr/0300-data.md).` Do not put it in parentheses.
 
-No task checks these rules. Read your text against the profile before you finish.
+`just lint-prose` checks these rules. Run it before you finish.
 
 ## Read first
 
