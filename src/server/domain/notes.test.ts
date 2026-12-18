@@ -18,6 +18,10 @@ describe("validateNote", () => {
     expect(errors[0]?.field).toBe("title");
   });
 
+  test("NOTE-003 counts the title after the trim", () => {
+    expect(validateNote({ title: ` ${"x".repeat(TITLE_MAX)} `, body: "Body." })).toEqual([]);
+  });
+
   test("NOTE-004 reports every failure at once", () => {
     expect(validateNote({ title: "", body: "" })).toHaveLength(2);
   });
