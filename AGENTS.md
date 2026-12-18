@@ -41,6 +41,7 @@ If a `template/` folder exists, read `template/AGENTS.md` before anything else.
 | Any user-facing copy | the Simple English profile in [0001](docs/adr/0001-documentation-conventions.md#simple-english) | `just lint-ts` |
 | What the app does | [0602](docs/adr/0602-behaviour-requirements.md), then the file of the module in `docs/requirements/` | `just lint-prose`, `just test` |
 | A document, an ADR, or a comment | [0001](docs/adr/0001-documentation-conventions.md) with its Simple English profile, and `_template.md` for a new ADR | `just lint-md` |
+| A review of the whole repo | [0004](docs/adr/0004-periodic-review.md), then [docs/guide/periodic-review.md](docs/guide/periodic-review.md) | the checks that each stage names |
 
 ## How the docs are organised
 

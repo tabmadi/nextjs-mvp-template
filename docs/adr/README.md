@@ -7,6 +7,7 @@ Each ADR ends with a flat **Rules** section and has a one-sentence **Decides** l
 | [0000](0000-foundations.md) | The profile of this repo and its principles, the recipe contract, the shape and the comparisons of an ADR, and the license |
 | [0001](0001-documentation-conventions.md) | The house style for every document, comment, and UI string: Simple English on the ASD-STE100 model |
 | [0002](0002-tool-adoption.md) | Exit cost sorts every tool into three tiers, each tier owes a fixed depth of recorded comparison, and one register lists every tool |
+| [0004](0004-periodic-review.md) | The repo reviews itself in seven fixed stages, from a guide in the repo, and each stage removes before it adds |
 | [0100](0100-toolchain.md) | Nix with flakes pins every tool and runs every check through tabkit, with the tools on `nixpkgs-unstable` and NixOS machines on stable NixOS |
 | [0101](0101-source-control-and-ci.md) | The git hooks, commit checks, secret scan, issue conventions, labels, and CI gate |
 | [0102](0102-dependency-updates.md) | Renovate proposes every update to `flake.lock`, the language lock files, and the GitHub Actions, and the CI gate decides |
