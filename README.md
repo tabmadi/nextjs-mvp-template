@@ -125,12 +125,7 @@ Then follow these steps:
 7. Rewrite this README for the project.
 8. Update the contacts in `.github/SECURITY.md` and the copyright line in `LICENSE`.
 9. Delete the line that starts with `A new copy` from `AGENTS.md`.
-10. Set the squash merge message to the pull request title, with no body, and turn off the other merge styles:
-
-    ```bash
-    gh api -X PATCH repos/OWNER/REPO -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=BLANK -F allow_merge_commit=false -F allow_rebase_merge=false
-    ```
-
+10. Run `just ruleset`. On GitHub, master then requires CI, and a pull request merges only by squash, with its title as the commit.
 11. Add a `RENOVATE_TOKEN` repository secret. The `renovate` workflow uses it to open update pull requests.
 12. For the `self-hosted` output, follow [Deploy your own host](docs/guide/deploy.md#deploy-your-own-host) to set the host, its secrets, and its first install.
 
