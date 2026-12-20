@@ -94,13 +94,15 @@ This is the whole extraction plan. When a decomposition force applies, the domai
 Install [Nix](https://nixos.org/download) with flakes. The dev shell has PostgreSQL, so Docker is needed only to run the production image. For the editor, also install [Zed](https://zed.dev) with its `tsgo` extension, named TypeScript Language Server, and [direnv](https://direnv.net) with nix-direnv.
 
 ```bash
-nix develop                       # the pinned tools and the git hooks
+nix develop                       # the git hooks, and the pinned tools on first use
 just setup                        # the locked dependencies
 cp .env.example .env              # then set AUTH_SECRET to the output of just auth-secret
 just db-up                        # local PostgreSQL from the dev shell
 just db-migrate
 just dev                          # the inner loop
 ```
+
+`just api-docs` shows the API of the running dev server in a local Scalar page. Create a credential at `/account/api-credentials`, and set it as `API_CREDENTIAL` first.
 
 `just check` is the gate: lint, test, and build. Run it before you finish a change. `just ci` runs exactly what CI runs, and the `pre-push` hook runs it, per [the testing guide](docs/guide/testing.md). `just full-tier` runs the production setup in a VM, which is the full tier of ADR-0212. `just ci` runs it too.
 
@@ -118,7 +120,7 @@ Then follow these steps:
 
 1. In the new folder, run `git init` and `git add -A`. A flake sees only the files that git tracks.
 2. Change `name` in `package.json` to your own.
-3. Run `nix develop`. It downloads the tools and installs the git hooks.
+3. Run `nix develop`. It installs the git hooks, and each tool downloads on its first use.
 4. Pin the template version of the copy with the command that `nix flake new` printed: `just template-pin <commit>`. ADR-0102 describes how a later template version reaches the project.
 5. Run `just setup`. It installs the locked dependencies.
 6. Replace the sample `notes` module with your own modules.

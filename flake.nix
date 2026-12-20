@@ -13,7 +13,7 @@
     };
     # A new version is a new tag here.
     tabkit = {
-      url = "github:tabmadi/tabkit/v0.48.0";
+      url = "github:tabmadi/tabkit/v0.49.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.nixos-stable.follows = "nixos";
@@ -44,7 +44,12 @@
       ++ inputs.nixpkgs.lib.optional (builtins.pathExists ./infra/flake-module.nix) ./infra/flake-module.nix;
 
       perSystem =
-        { pkgs, config, ... }:
+        {
+          pkgs,
+          config,
+          system,
+          ...
+        }:
         let
           inherit (config.tabkit.bun) install check;
           # Node.js runs the app in production, per ADR-0110.
@@ -118,6 +123,8 @@
         in
         {
           tabkit.packages = [
+            # A local Scalar page for an OpenAPI document, per ADR-0303.
+            inputs.tabkit.packages.${system}.tabkit-api-docs
             nodejs
             pkgs.biome
             pkgs.dbmate

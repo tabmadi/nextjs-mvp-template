@@ -14,9 +14,17 @@ default:
 setup:
     nix develop --command bun install --frozen-lockfile
 
+# Fetch every tool of the dev shell now, before work offline. Otherwise each one is fetched on its first use
+tools-fetch: in-shell
+    tabkit-tools fetch
+
 # Run the app against the local database: the inner loop, per ADR-0212
 dev: in-shell
     bun run next dev
+
+# Show the API of the running dev server in a local Scalar page, per ADR-0303. Set API_CREDENTIAL first. Stop it with Ctrl+C
+api-docs: in-shell
+    tabkit-api-docs http://localhost:3000/api/v1/openapi.json
 
 # Production build, as standalone output
 build: in-shell
