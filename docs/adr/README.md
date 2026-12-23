@@ -19,7 +19,7 @@ Each ADR ends with a flat **Rules** section and has a one-sentence **Decides** l
 | [0202](0202-secrets.md) | No plaintext secret enters a commit, a register holds the home of each credential, and every key of a person has an offline backup |
 | [0203](0203-policy-enforcement.md) | Each rule is enforced at one layer, the earliest that its party cannot bypass, review holds the rest, and one table states the security standing |
 | [0211](0211-self-hosted-mode.md) | A project with `infra/` runs every service on one owned NixOS machine, with an automatic rollback and off-site backups that the app cannot delete |
-| [0212](0212-delivery.md) | The deployable artifact, the check of the environment at start, the local tiers, the CI gate, and how migrations reach production |
+| [0212](0212-delivery.md) | The deployable artifact, the check of the environment at start, the local tiers, the CI gate, how migrations reach production, and no default vulnerability scan |
 | [0300](0300-data.md) | Where business rules live, how the schema is defined, how migrations are applied, and how personal data is kept |
 | [0303](0303-api-contracts-and-lifecycle.md) | The public API: bearer credentials, a contract for each endpoint, one error shape, idempotent writes, and signed webhooks |
 | [0304](0304-identity-and-authorization.md) | Sign-in with Better Auth, the password policy, the storage of API credentials, the tenancy model, the authorization seam, no default security bar, and `security.txt` |

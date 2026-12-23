@@ -1,7 +1,7 @@
 # ADR-0212: Delivery
 
 - **Status:** Accepted
-- **Decides:** The deployable artifact, the check of the environment at start, the local tiers, the CI gate, and how migrations reach production.
+- **Decides:** The deployable artifact, the check of the environment at start, the local tiers, the CI gate, how migrations reach production, and no default vulnerability scan.
 
 ## Context
 
@@ -105,6 +105,12 @@ CI keeps the benefit and removes both costs:
 
 `.github/workflows/check.yml` implements the policy.
 
+### Vulnerability scan
+
+**No vulnerability scan runs by default.** Renovate keeps the dependencies current, per [ADR-0102](0102-dependency-updates.md). A scan reads a vulnerability database from the network, and `nix flake check` has no network. So a scan is a second CI job, and it fails for a reason that the code did not cause: a newly published fix.
+
+A project that needs a scan adds Trivy to the dev shell and a required `scan` job that runs `trivy fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .`. It records each accepted finding with its reason in `.config/trivyignore.yaml`. It also updates the Supply chain row of its security standing.
+
 ## Consequences
 
 Nix builds the image without a Docker daemon, and the full tier runs it in Podman inside a VM. The dev shell runs the local PostgreSQL. No step needs Docker.
@@ -123,6 +129,7 @@ The old and the new image both run against the migrated database for a short tim
 - A provider database URL uses `sslmode=verify-full`.
 - Production migrations run as an explicit deployment step before the new image serves traffic, never at application startup.
 - CI runs `just ci` on every push to `master` and on every pull request. The workflow has no other step after setup. `(CI: ci; ref: DORA)`
+- No vulnerability scan runs by default. A project that adds one runs Trivy as a required CI job of its own, and records it in its security standing.
 - The `pre-push` hook runs `just ci`.
 - CI is a required status check, set in `.github/ruleset.json` and applied with `just ruleset`. A merge squashes onto an up-to-date `master`. `(ref: DORA)`
 - A CI run finishes in under ten minutes. A slower step is made faster or removed. `(ref: DORA)`
