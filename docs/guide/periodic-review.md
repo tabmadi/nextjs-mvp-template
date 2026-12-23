@@ -68,6 +68,7 @@ Check for overlap:
 3. For each pair of hand-written lists of the same facts, ask if one can be generated.
 4. Check that each path in each Rules section exists.
 5. Run the gap list: vulnerabilities, licences, action pins, security headers, privacy, logs, accessibility, backups, upgrades.
+6. Walk the rows of `docs/reference/security-standing.md`. Set the Status and the Checked date of each row that you examined.
 
 ## Stage 3: layout
 

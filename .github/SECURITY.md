@@ -71,19 +71,7 @@ To keep your installation secure:
 
 ## Security standing
 
-This repo claims no security bar by default, per [ADR-0304](../docs/adr/0304-identity-and-authorization.md). A project that must claim one adopts [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) 5.0 and states the level in an ADR. It checks the code against that level before it makes the claim.
-
-| Area | Where it is decided |
-| --- | --- |
-| Sign-in, passwords, second factor, sessions, API credentials, and authorization | [ADR-0304](../docs/adr/0304-identity-and-authorization.md) |
-| Security headers | [ADR-0400](../docs/adr/0400-frontend.md) |
-| The client address behind a proxy, and rate limits | [the security requirements](../docs/requirements/security.md) |
-| Personal data | [ADR-0300](../docs/adr/0300-data.md) |
-| API contracts | [ADR-0303](../docs/adr/0303-api-contracts-and-lifecycle.md) |
-| Secrets | [ADR-0202](../docs/adr/0202-secrets.md): no plaintext secret in a commit, and the secret scan of [ADR-0101](../docs/adr/0101-source-control-and-ci.md) on every change |
-| Dependencies | [ADR-0102](../docs/adr/0102-dependency-updates.md): Renovate proposes every update, and the CI gate decides |
-| Where each rule is enforced | [ADR-0203](../docs/adr/0203-policy-enforcement.md) |
-| Reporting a vulnerability | this file |
+This repo claims no security bar, by decision, per [ADR-0304](../docs/adr/0304-identity-and-authorization.md). [The security standing](../docs/reference/security-standing.md) shows each area of security, what applies, and where it is decided.
 
 ## Security Contacts
 
