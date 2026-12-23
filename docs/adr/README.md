@@ -21,7 +21,7 @@ Each ADR ends with a flat **Rules** section and has a one-sentence **Decides** l
 | [0211](0211-self-hosted-mode.md) | A project with `infra/` runs every service on one owned NixOS machine, with an automatic rollback and off-site backups that the app cannot delete |
 | [0212](0212-delivery.md) | The deployable artifact, the check of the environment at start, the local tiers, the CI gate, how migrations reach production, and no default vulnerability scan |
 | [0300](0300-data.md) | Where business rules live, how the schema is defined, how migrations are applied, and how personal data is kept |
-| [0303](0303-api-contracts-and-lifecycle.md) | The public API: bearer credentials, a contract for each endpoint, one error shape, idempotent writes, and signed webhooks |
+| [0303](0303-api-contracts-and-lifecycle.md) | The public API: bearer credentials, a contract for each endpoint, RFC 9457 errors, idempotent writes, and signed webhooks |
 | [0304](0304-identity-and-authorization.md) | Sign-in with Better Auth, the password policy, the storage of API credentials, the tenancy model, the authorization seam, no default security bar, and `security.txt` |
 | [0400](0400-frontend.md) | The framework, the rendering strategy, data access from components, and the boundary at which a client component starts |
 | [0602](0602-behaviour-requirements.md) | What the app does is a list of EARS requirements with IDs in `docs/requirements/`, a test cites each ID, and tabkit checks the trace |

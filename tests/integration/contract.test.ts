@@ -48,14 +48,20 @@ it.each([
 ])("API-010 a body with %s gets 422 and creates no note", async (_name, body) => {
   const response = await POST(post(body));
   expect(response.status).toBe(422);
-  expect(await response.json()).toMatchObject({ error: { code: "invalid_request" } });
+  expect(await response.json()).toMatchObject({
+    type: "urn:problem-type:invalid_request",
+    status: 422,
+  });
   expect(await getDb().$count(notes)).toBe(0);
 });
 
 it("API-010 a body that is not JSON gets 400", async () => {
   const response = await POST(post("{"));
   expect(response.status).toBe(400);
-  expect(await response.json()).toMatchObject({ error: { code: "invalid_json" } });
+  expect(await response.json()).toMatchObject({
+    type: "urn:problem-type:invalid_json",
+    status: 400,
+  });
 });
 
 it("API-011 the response and its stored copy hold only the fields of the contract", async () => {

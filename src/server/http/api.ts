@@ -4,16 +4,16 @@ import { bearerCredential } from "../domain/api-credentials";
 import type { Actor } from "../domain/authorization";
 import { authenticateApiCredential, runIdempotent, runWrite } from "../services/api-credentials";
 import { allowAttempt } from "../services/rate-limit";
+import { problem, respond } from "./problem";
 
-// The public API of ADR-0303. Every error has one shape: { error: { code, message } }.
-
+/** An error of the public API of ADR-0303, as RFC 9457 problem details. */
 export function apiError(
   status: number,
-  code: string,
-  message: string,
-  headers?: HeadersInit,
+  detail: string,
+  kind?: string,
+  headers?: Record<string, string>,
 ): Response {
-  return Response.json({ error: { code, message } }, { status, ...(headers ? { headers } : {}) });
+  return respond(status, problem(status, detail, kind), headers);
 }
 
 const API_RATE_LIMIT = { limit: 300, windowSeconds: 60 };
@@ -26,18 +26,14 @@ export function withApiCredential(handler: Handler) {
   return async (request: Request) => {
     const secret = bearerCredential(request.headers.get("authorization"));
     if (!secret) {
-      return apiError(
-        401,
-        "unauthenticated",
-        "Send a credential as `Authorization: Bearer sk_...`.",
-      );
+      return apiError(401, "Send a credential as `Authorization: Bearer sk_...`.");
     }
     const actor = await authenticateApiCredential(secret);
     if (!actor) {
-      return apiError(401, "unauthenticated", "This credential is unknown or revoked.");
+      return apiError(401, "This credential is unknown or revoked.");
     }
     if (!(await allowAttempt("api:credential", actor.credentialId, API_RATE_LIMIT))) {
-      return apiError(429, "rate_limited", "Too many requests. Retry in one minute.", {
+      return apiError(429, "Too many requests. Retry in one minute.", undefined, {
         "retry-after": "60",
       });
     }
@@ -45,7 +41,7 @@ export function withApiCredential(handler: Handler) {
       return await handler(request, actor);
     } catch (error) {
       console.error("api error", error);
-      return apiError(500, "internal_error", "Something failed on our side. Retry the request.");
+      return apiError(500, "Something failed on our side. Retry the request.");
     }
   };
 }
@@ -64,7 +60,7 @@ export async function idempotent(
 ): Promise<Response> {
   const key = request.headers.get("idempotency-key");
   if (key !== null && (key.length === 0 || key.length > 255)) {
-    return apiError(400, "invalid_idempotency_key", "An Idempotency-Key has 1 to 255 characters.");
+    return apiError(400, "An Idempotency-Key has 1 to 255 characters.", "invalid_idempotency_key");
   }
   const result = key
     ? await runIdempotent(
@@ -73,8 +69,5 @@ export async function idempotent(
         operation,
       )
     : await runWrite(operation);
-  return Response.json(result.body, {
-    status: result.status,
-    ...(key ? { headers: { "idempotency-key": key } } : {}),
-  });
+  return respond(result.status, result.body, key ? { "idempotency-key": key } : undefined);
 }

@@ -8,6 +8,7 @@ import {
   newApiCredential,
 } from "../domain/api-credentials";
 import { type Actor, allowed, ForbiddenError } from "../domain/authorization";
+import { problem } from "../http/problem";
 import * as repo from "../repositories/api-credentials";
 
 function check(actor: Actor) {
@@ -85,8 +86,8 @@ class ServerErrorResponse extends Error {
   }
 }
 
-function failure(status: number, code: string, message: string): IdempotentResponse {
-  return { status, body: { error: { code, message } } };
+function failure(status: number, detail: string, kind?: string): IdempotentResponse {
+  return { status, body: problem(status, detail, kind) };
 }
 
 /** Runs a write in one transaction. A server error rolls its work back. */
@@ -121,18 +122,14 @@ export async function runIdempotent(
   const requestHash = createHash("sha256").update(requestBody).digest("hex");
   return await runWrite(async (db) => {
     if (!(await repo.tryLockIdempotencyKey(db, scope))) {
-      return failure(
-        409,
-        "request_in_progress",
-        "A request with this Idempotency-Key is still running. Retry later.",
-      );
+      return failure(409, "A request with this Idempotency-Key is still running. Retry later.");
     }
     const stored = await repo.findIdempotentResponse(db, scope);
     if (stored && stored.requestHash !== requestHash) {
       return failure(
         422,
-        "idempotency_key_reused",
         "This Idempotency-Key was used with another request body.",
+        "idempotency_key_reused",
       );
     }
     if (stored) {

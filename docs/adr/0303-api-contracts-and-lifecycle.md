@@ -1,7 +1,7 @@
 # ADR-0303: Public API
 
 - **Status:** Accepted
-- **Decides:** The public API: bearer credentials, a contract for each endpoint, one error shape, idempotent writes, and signed webhooks.
+- **Decides:** The public API: bearer credentials, a contract for each endpoint, RFC 9457 errors, idempotent writes, and signed webhooks.
 
 ## Context
 
@@ -52,16 +52,16 @@ A contract checks the shape of a request. A business rule stays in the domain, p
 
 Both helpers wrap the handler in `withApiCredential` of `src/server/http/api.ts`. The wrapper reads `Authorization: Bearer sk_...`, finds the active credential, and applies a limit of 300 requests a minute to each credential. A credential acts as a member of its organization, so it reads and writes data but never manages the organization.
 
-Every error is `{ "error": { "code", "message" } }`, with an HTTP status that matches it:
+Every error is [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details, served as `application/problem+json`, by `src/server/http/problem.ts`. It has `type`, `title`, `status`, and `detail`. `type` is `about:blank`, except where two errors share a status. That case takes a URN, `urn:problem-type:<kind>`, so a client can branch on it:
 
-| Status | Code | When |
+| Status | `type` | When |
 | --- | --- | --- |
-| 400 | `invalid_json`, `invalid_idempotency_key` | The request is malformed |
-| 401 | `unauthenticated` | The credential is missing, unknown, or revoked |
-| 409 | `request_in_progress` | The first request with this Idempotency-Key still runs |
-| 422 | `invalid_request`, a code of the resource, or `idempotency_key_reused` | The body does not match the contract, the input fails a rule, or the key came with another body |
-| 429 | `rate_limited` | The credential sent too many requests |
-| 500 | `internal_error` | The app failed |
+| 400 | `urn:problem-type:invalid_json`, `urn:problem-type:invalid_idempotency_key` | The request is malformed |
+| 401 | `about:blank` | The credential is missing, unknown, or revoked |
+| 409 | `about:blank` | The first request with this Idempotency-Key still runs |
+| 422 | `urn:problem-type:invalid_request`, a kind of the resource, or `urn:problem-type:idempotency_key_reused` | The body does not match the contract, the input fails a rule, or the key came with another body |
+| 429 | `about:blank` | The credential sent too many requests |
+| 500 | `about:blank` | The app failed |
 
 A write that the client may retry runs through `idempotent`. One transaction takes an advisory lock on the key, does the work, and stores the status and the body in `idempotency_keys`. So the work and its response commit together. If the app stops first, neither exists and the lock is free.
 
@@ -84,7 +84,7 @@ A webhook is signed with HMAC-SHA256 over the timestamp and the body, in the `We
 - Every endpoint under `/api/v1/` except the OpenAPI document has a contract and runs through `readRoute` or `writeRoute`. `(CI: ci)`
 - A request schema is a `strictObject`. A response schema is never a `looseObject`, `z.any`, or `z.unknown`, because those keep extra fields.
 - Every API route runs through `withApiCredential`. No route reads the `Authorization` header itself.
-- Every API error has the shape `{ "error": { "code", "message" } }`.
+- Every API error is RFC 9457 problem details, served as `application/problem+json`. `type` is `about:blank`, except where two errors share a status, which takes a `urn:problem-type:` URN. `(ref: RFC 9457)`
 - A credential acts as a member of its organization.
 - A write that a client may retry accepts `Idempotency-Key`. A retry with the same key and body returns the first response, and the work runs once.
 - An operation in `idempotent` does all its database work on the connection that it receives. It sends no email and calls no other service.

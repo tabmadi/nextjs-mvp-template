@@ -3,9 +3,11 @@ import "server-only";
 import { createDocument, type ZodOpenApiOperationObject } from "zod-openapi";
 import { type Contract, errorBody, type WriteContract } from "./contract";
 
-function json(schema: Contract["responses"][number]) {
-  return { "application/json": { schema } };
+function json(schema: Contract["responses"][number], mediaType = "application/json") {
+  return { [mediaType]: { schema } };
 }
+
+const PROBLEM = "application/problem+json";
 
 function operation(contract: Contract | WriteContract): ZodOpenApiOperationObject {
   const write = "body" in contract;
@@ -26,10 +28,13 @@ function operation(contract: Contract | WriteContract): ZodOpenApiOperationObjec
       ...Object.fromEntries(
         Object.entries(contract.responses).map(([status, schema]) => [
           status,
-          { description: `Status ${status}`, content: json(schema) },
+          {
+            description: `Status ${status}`,
+            content: json(schema, Number(status) >= 400 ? PROBLEM : undefined),
+          },
         ]),
       ),
-      default: { description: "An error", content: json(errorBody) },
+      default: { description: "An error", content: json(errorBody, PROBLEM) },
     },
   };
 }

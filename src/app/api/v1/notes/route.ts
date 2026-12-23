@@ -1,6 +1,7 @@
 import type { Note } from "@/server/db/schema";
 import { readRoute, writeRoute } from "@/server/http/contract";
 import { createNoteContract, listNotesContract } from "@/server/http/contracts";
+import { problem } from "@/server/http/problem";
 import { createNote, recentNotes } from "@/server/services/notes";
 
 // The notes of the organization of the credential, per ADR-0303.
@@ -18,7 +19,5 @@ export const POST = writeRoute(createNoteContract, async ({ actor, input, db, re
   if (result.ok) {
     return reply(201, view(result.note));
   }
-  return reply(422, {
-    error: { code: "invalid_note", message: result.errors[0]?.message ?? "" },
-  });
+  return reply(422, problem(422, result.errors[0]?.message ?? "", "invalid_note"));
 });

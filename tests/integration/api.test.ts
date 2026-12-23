@@ -73,7 +73,12 @@ describe("API credentials", () => {
     expect((await GET(request("GET", secret))).status).toBe(401);
     const missing = await GET(request("GET", null));
     expect(missing.status).toBe(401);
-    expect(await missing.json()).toMatchObject({ error: { code: "unauthenticated" } });
+    expect(missing.headers.get("content-type")).toBe("application/problem+json");
+    expect(await missing.json()).toMatchObject({
+      type: "about:blank",
+      title: "Unauthorized",
+      status: 401,
+    });
   });
 });
 
@@ -100,7 +105,10 @@ describe("the notes API", () => {
     await POST(request("POST", secret, { title: "One", body: "Text" }, "key-2"));
     const other = await POST(request("POST", secret, { title: "Two", body: "Text" }, "key-2"));
     expect(other.status).toBe(422);
-    expect(await other.json()).toMatchObject({ error: { code: "idempotency_key_reused" } });
+    expect(await other.json()).toMatchObject({
+      type: "urn:problem-type:idempotency_key_reused",
+      status: 422,
+    });
   });
 
   it("API-006 a retry while the first request runs gets 409", async () => {

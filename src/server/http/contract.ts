@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 import type { Database } from "../db/client";
 import { type ApiActor, apiError, idempotent, withApiCredential } from "./api";
+import { respond } from "./problem";
 
 /** One endpoint of the public API, per ADR-0303. It checks each request, filters each response, and writes the OpenAPI document. */
 export type Contract = {
@@ -13,7 +14,12 @@ export type Contract = {
 };
 export type WriteContract = Contract & { body: z.ZodType };
 
-export const errorBody = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+export const errorBody = z.object({
+  type: z.string(),
+  title: z.string(),
+  status: z.number().int(),
+  detail: z.string(),
+});
 
 // Only `reply` makes a Reply, so a handler cannot send a body that the contract did not filter.
 const filtered = Symbol("filtered");
@@ -37,7 +43,7 @@ export function readRoute<const C extends Contract>(
 ) {
   return withApiCredential(async (_request, actor) => {
     const { status, body } = await handler({ actor, reply: replyFor(contract) });
-    return Response.json(body, { status });
+    return respond(status, body);
   });
 }
 
@@ -57,11 +63,11 @@ export function writeRoute<const C extends WriteContract>(
     try {
       json = JSON.parse(text);
     } catch {
-      return apiError(400, "invalid_json", "The body is not JSON.");
+      return apiError(400, "The body is not JSON.", "invalid_json");
     }
     const parsed = contract.body.safeParse(json);
     if (!parsed.success) {
-      return apiError(422, "invalid_request", z.prettifyError(parsed.error));
+      return apiError(422, z.prettifyError(parsed.error), "invalid_request");
     }
     // safeParse succeeded, but TypeScript loses the output type of a generic schema.
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
