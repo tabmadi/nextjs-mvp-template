@@ -1,7 +1,7 @@
 # ADR-0304: Identity and authorization
 
 - **Status:** Accepted
-- **Decides:** Sign-in with Better Auth, the password policy, the storage of API credentials, the tenancy model, and the authorization seam.
+- **Decides:** Sign-in with Better Auth, the password policy, the storage of API credentials, the tenancy model, the authorization seam, and no default security bar.
 
 ## Context
 
@@ -158,6 +158,12 @@ The notes example calls `allowed` before every read and write.
 
 The sovereign profile has the same seam: `Checker.Allowed(ctx, action, resource)`, backed by OpenFGA. A move replaces the body of `allowed`. The call sites stay.
 
+### Security bar
+
+**No security bar is claimed by default.** A bar is worth its cost when an outside party asks for it, such as a customer review or a regulator. Until then, the controls above are the rules of this ADR, and the claim of a bar is a claim that nobody checked.
+
+A project that must claim a bar adopts [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) 5.0, as the `sovereign` profile does. It states the level in an ADR, and it checks the code against that level before it makes the claim.
+
 ## Consequences
 
 The app has no organization switcher and no invitation flow. A change that adds them changes `requireActor` and adds services. The schema stays.
@@ -192,3 +198,4 @@ A session read is a database query. The cookie cache of Better Auth would save i
 - Registration creates a personal organization with the user as owner, in the same transaction. Its name is a generic constant, never an email.
 - A single shared default organization is not used.
 - Every permission decision is a call to `allowed(actor, action, resource)` in `src/server/domain/`. No route handler, server action, service, or component checks a role directly.
+- No security bar is claimed by default. A project that claims one adopts OWASP ASVS 5.0, states the level in an ADR, and checks the code against it first. `(ref: OWASP ASVS 5.0)`
