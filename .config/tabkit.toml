@@ -1,4 +1,7 @@
 # The rules of tabkit that this repo adopts, per ADR-0104.
 
+# Sources are kept word for word, per ADR-0701.
+exclude = ["docs/research/sources/**"]
+
 [rules."money/typescript"]
 cite = "ADR-0300"
