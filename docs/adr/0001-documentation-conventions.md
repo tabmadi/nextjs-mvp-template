@@ -108,7 +108,7 @@ No external standard fixes these words. [Google](https://abseil.io/resources/swe
 | `docs/adr/` | one decision per file |
 | `docs/guide/` | a procedure someone executes |
 | `docs/reference/` | a lookup, a registry, or live state |
-| `docs/product/` | the product: who it serves, what it sells, and why. A technical decision about the repo stays in an ADR |
+| `docs/research/` | evidence: dated observations of the outside world, with sources. It binds nothing. Who the product serves, what it sells, and why are product decisions, so they are ADRs in the `17xx` block, per [ADR-0701](0701-product-design-and-discovery.md) |
 | `docs/requirements/` | what each module of the app does, as EARS sentences with IDs that tests cite, per [ADR-0602](0602-behaviour-requirements.md) |
 
 ### Banned constructs
@@ -189,26 +189,26 @@ No task checks the profile, the banned constructs, or the comment rules. A docum
 - General words are at CEFR B1, with the most common word for the meaning. Technical names and technical verbs are always allowed, and are never replaced with a general word that changes the meaning.
 - One term names one concept across the set, and a word keeps one meaning.
 - A single verb replaces a phrasal verb when one exists. No idioms.
-- Latin abbreviations and contractions are not used: no `e.g.`, `i.e.`, `etc.`, or `vs.`, and no `don't` or `it's`.
-- A sentence has one idea and at most 25 words. A sentence under `docs/guide/` or in a numbered procedure has at most 20 words.
-- Prose punctuation is period, comma, colon, and the possessive apostrophe. The em dash, en dash, semicolon, parentheses, `?`, `!`, ellipsis, quote marks, `&`, and `/` in the sense of `or` are not used in prose. Markdown syntax, code, paths, URLs, and enforcement annotations are not prose.
-- The em dash, en dash, ellipsis, and curly quotes appear in no tracked text file, code included. A text adopted verbatim from a third party is exempt.
+- Latin abbreviations and contractions are not used: no `e.g.`, `i.e.`, `etc.`, or `vs.`, and no `don't` or `it's`. `(CI: lint-prose)`
+- A sentence has one idea and at most 25 words. A sentence under `docs/guide/` or in a numbered procedure has at most 20 words. `(CI: lint-prose)`
+- Prose punctuation is period, comma, colon, and the possessive apostrophe. The em dash, en dash, semicolon, parentheses, `?`, `!`, ellipsis, quote marks, `&`, and `/` in the sense of `or` are not used in prose. Markdown syntax, code, paths, URLs, and enforcement annotations are not prose. `(CI: lint-prose)`
+- The em dash, en dash, ellipsis, and curly quotes appear in no tracked text file, code included. A text adopted verbatim from a third party is exempt. `(CI: lint-prose)`
 - Three or more items that share two or more attributes are a table. Three or more parallel items are a list.
 - Chronology, intensifiers, hedges, meta-commentary, questions, planned work, and implementation status appear in no document and no comment.
 - A number is stated only if doubling it would change the decision. Any other count becomes a link to its registry.
-- No committed file links to an untracked one.
-- A decision lives in `docs/adr/`, a procedure in `docs/guide/`, a lookup in `docs/reference/`, and a product decision in `docs/product/`.
+- No committed file links to an untracked one. `(CI: lint-md, lint-prose)`
+- A decision lives in `docs/adr/`, a procedure in `docs/guide/`, a lookup in `docs/reference/`, and evidence in `docs/research/`. A product decision is an ADR in the `17xx` block.
 - Markdown is not hard-wrapped: one line per paragraph, list item, or table row.
 - Tables are compact, never padded: one space inside each pipe and a bare `---` delimiter. `(CI: lint-md)`
 - Markdown passes `rumdl`. `(CI: lint-md)`
 - The first answer to the need for a comment is to extract a named function. `(ref: Fowler, Refactoring)`
-- A comment carries only what an expert reader cannot derive from the code and the ADR set. Doubt resolves to deletion.
-- A comment is one paragraph of at most three lines. One line is the norm.
-- A fact that outlives the file it describes is an ADR or a doc, and the comment cites it instead of restating it.
-- An exported identifier has a doc comment only when the comment states a fact the signature cannot. A doc comment that restates the signature is deleted.
+- A comment carries only what an expert reader cannot derive from the code and the ADR set. Doubt resolves to deletion. `(CI: lint-prose)`
+- A comment is one paragraph of at most three lines. One line is the norm. `(CI: lint-prose)`
+- A fact that outlives the file it describes is an ADR or a doc, and the comment cites it instead of restating it. `(CI: lint-prose)`
+- An exported identifier has a doc comment only when the comment states a fact the signature cannot. A doc comment that restates the signature is deleted. `(CI: lint-prose)`
 - No comment describes a state that a later edit makes false. The value it describes states it.
 - A comment does not teach a third-party tool what that tool documents, and does not restate a convention that the path or identifier carries.
-- Commented-out code, changelog, author, or date comments, and decorative banners are not committed.
-- A `TODO` cites an issue or an ADR.
+- Commented-out code, changelog, author, or date comments, and decorative banners are not committed. `(CI: lint-prose)`
+- A `TODO` cites an issue or an ADR. `(CI: lint-prose)`
 - A comment that exists to explain confusing code is a defect. The code is rewritten.
 - An environment or a tier has the name and the meaning in the table of shared terms.
