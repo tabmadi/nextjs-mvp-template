@@ -9,7 +9,7 @@ A project with `infra/` runs on its own host instead. It follows [Deploy your ow
 1. Create the database `app` at the provider. Note its URL with `sslmode=verify-full`.
 2. Give the provider the CA certificate of the database, if the URL names one with `sslrootcert`.
 3. As the admin user of the provider, create the two roles of [ADR-0300](../adr/0300-data.md) with the SQL below.
-4. Set the runtime variables at the provider: `DATABASE_URL` of the role `app`, `AUTH_SECRET`, and `AUTH_URL`.
+4. Set the runtime variables at the provider: `DATABASE_URL` of the role `app`, `AUTH_SECRET`, `AUTH_URL`, and `SECURITY_CONTACT`.
 5. Run `just auth-secret` to make a value for `AUTH_SECRET`.
 
 ```sql
@@ -55,7 +55,7 @@ A project with `infra/` runs on one NixOS machine, per [ADR-0211](../adr/0211-se
 1. Set each value of `infra/settings.nix`: the host name, the disk, the address, the site, your SSH key, and the backup repository.
 2. Make the folder `infra/secrets/`. Git ignores it.
 3. Write `infra/secrets/app-password` and `infra/secrets/migrate-password`, each with a new random password.
-4. Write `infra/secrets/app.env` with `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, the `SMTP_` values, and `TRUSTED_PROXY_RANGES`, as `.env.example` lists them.
+4. Write `infra/secrets/app.env` with `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `SECURITY_CONTACT`, the `SMTP_` values, and `TRUSTED_PROXY_RANGES`, as `.env.example` lists them.
 5. Point `DATABASE_URL` of `app.env` at `postgres://app:<app-password>@127.0.0.1:5432/app?sslmode=disable`.
 6. Write `infra/secrets/migrate.env` with one line: `DATABASE_URL=postgres://app_owner:<migrate-password>@127.0.0.1:5432/app?sslmode=disable`.
 7. Run `just auth-secret` to make a value for `AUTH_SECRET`.

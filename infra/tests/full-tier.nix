@@ -10,6 +10,7 @@ let
     DATABASE_URL=postgres://app:${appPassword}@127.0.0.1:5432/app?sslmode=disable
     AUTH_SECRET=local-full-tier-secret-with-at-least-32-characters
     AUTH_URL=http://host
+    SECURITY_CONTACT=mailto:security@example.com
   '';
   migrateEnv = pkgs.writeText "migrate.env" ''
     DATABASE_URL=postgres://app_owner:${ownerPassword}@127.0.0.1:5432/app?sslmode=disable

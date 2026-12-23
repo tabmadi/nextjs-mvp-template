@@ -1,11 +1,11 @@
 # ADR-0304: Identity and authorization
 
 - **Status:** Accepted
-- **Decides:** Sign-in with Better Auth, the password policy, the storage of API credentials, the tenancy model, the authorization seam, and no default security bar.
+- **Decides:** Sign-in with Better Auth, the password policy, the storage of API credentials, the tenancy model, the authorization seam, no default security bar, and `security.txt`.
 
 ## Context
 
-An MVP has real users, per [ADR-0000](0000-foundations.md). Its accounts and the API credentials of its customers move to the final product. The final product can be the `sovereign` profile, which authenticates with Ory Kratos and authorizes with OpenFGA, per its ADR-0304. Both are servers that a team operates, so neither runs here.
+An MVP has real users, per [ADR-0000](0000-foundations.md). Its accounts and the API credentials of its customers move to the final product. A final product can authenticate with Ory Kratos and authorize with OpenFGA. Both are servers that a team operates, so neither runs here.
 
 Kratos imports Argon2id hashes in the PHC string format. So users keep their passwords in a move. Kratos assigns a new identity ID on import, so a move maps each old user ID to its new one.
 
@@ -156,13 +156,17 @@ allowed(actor, action, resource): boolean
 
 The notes example calls `allowed` before every read and write.
 
-The sovereign profile has the same seam: `Checker.Allowed(ctx, action, resource)`, backed by OpenFGA. A move replaces the body of `allowed`. The call sites stay.
+A move to a policy server such as OpenFGA replaces the body of `allowed`. The call sites stay.
 
 ### Security bar
 
 **No security bar is claimed by default.** A bar is worth its cost when an outside party asks for it, such as a customer review or a regulator. Until then, the controls above are the rules of this ADR, and the claim of a bar is a claim that nobody checked.
 
-A project that must claim a bar adopts [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) 5.0, as the `sovereign` profile does. It states the level in an ADR, and it checks the code against that level before it makes the claim.
+A project that must claim a bar adopts [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) 5.0. It states the level in an ADR, and it checks the code against that level before it makes the claim.
+
+### Vulnerability reports
+
+**The app serves `/.well-known/security.txt`**, per [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116), so a researcher finds where to report. Its contact is `SECURITY_CONTACT`, which the start check requires, per [ADR-0212](0212-delivery.md). RFC 9116 requires an `Expires` time, so the app computes it on each request, and the file never goes stale.
 
 ## Consequences
 
@@ -199,3 +203,4 @@ A session read is a database query. The cookie cache of Better Auth would save i
 - A single shared default organization is not used.
 - Every permission decision is a call to `allowed(actor, action, resource)` in `src/server/domain/`. No route handler, server action, service, or component checks a role directly.
 - No security bar is claimed by default. A project that claims one adopts OWASP ASVS 5.0, states the level in an ADR, and checks the code against it first. `(ref: OWASP ASVS 5.0)`
+- The app serves `/.well-known/security.txt` with the contact of `SECURITY_CONTACT` and an `Expires` time computed on each request. `(ref: RFC 9116)`

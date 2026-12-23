@@ -184,6 +184,7 @@
                   export TEST_DATABASE_URL=postgres://app@127.0.0.1:5433/app_test?sslmode=disable
                   # The environment schema of ADR-0212 needs the auth values, so the check sets values for tests only.
                   export AUTH_SECRET=check-only-secret-with-at-least-32-characters AUTH_URL=http://localhost:3000
+                  export SECURITY_CONTACT=mailto:security@example.com
                   export DBMATE_NO_DUMP_SCHEMA=true
                   dbmate --env TEST_DATABASE_URL up
                   NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project database

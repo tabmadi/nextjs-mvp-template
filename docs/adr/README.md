@@ -22,7 +22,7 @@ Each ADR ends with a flat **Rules** section and has a one-sentence **Decides** l
 | [0212](0212-delivery.md) | The deployable artifact, the check of the environment at start, the local tiers, the CI gate, and how migrations reach production |
 | [0300](0300-data.md) | Where business rules live, how the schema is defined, how migrations are applied, and how personal data is kept |
 | [0303](0303-api-contracts-and-lifecycle.md) | The public API: bearer credentials, a contract for each endpoint, one error shape, idempotent writes, and signed webhooks |
-| [0304](0304-identity-and-authorization.md) | Sign-in with Better Auth, the password policy, the storage of API credentials, the tenancy model, the authorization seam, and no default security bar |
+| [0304](0304-identity-and-authorization.md) | Sign-in with Better Auth, the password policy, the storage of API credentials, the tenancy model, the authorization seam, no default security bar, and `security.txt` |
 | [0400](0400-frontend.md) | The framework, the rendering strategy, data access from components, and the boundary at which a client component starts |
 | [0602](0602-behaviour-requirements.md) | What the app does is a list of EARS requirements with IDs in `docs/requirements/`, a test cites each ID, and tabkit checks the trace |
 | [0701](0701-product-design-and-discovery.md) | Product research is dated evidence with its sources, and it binds nothing until an ADR cites it |

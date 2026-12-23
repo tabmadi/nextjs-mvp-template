@@ -79,7 +79,7 @@ The host holds each secret as a file in `/var/lib/secrets`, readable by root onl
 
 | File | Read by | Holds |
 | --- | --- | --- |
-| `app.env` | The Next.js server | `DATABASE_URL` of the role `app`, `AUTH_SECRET`, and `AUTH_URL` |
+| `app.env` | The Next.js server | `DATABASE_URL` of the role `app`, `AUTH_SECRET`, `AUTH_URL`, and `SECURITY_CONTACT` |
 | `migrate.env` | `app-migrate` | `DATABASE_URL` of the role `app_owner` |
 | `app-password` | The setup of PostgreSQL | The password of the role `app` |
 | `migrate-password` | The setup of PostgreSQL | The password of the role `app_owner` |

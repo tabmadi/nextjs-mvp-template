@@ -5,6 +5,7 @@ const valid = {
   DATABASE_URL: "postgres://app@127.0.0.1:5434/app?sslmode=disable",
   AUTH_SECRET: "a-test-secret-of-at-least-thirty-two-characters",
   AUTH_URL: "http://localhost:3000",
+  SECURITY_CONTACT: "mailto:security@example.com",
 };
 
 describe("environment", () => {

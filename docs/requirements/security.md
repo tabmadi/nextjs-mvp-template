@@ -14,3 +14,4 @@ What the shared security parts do, per [ADR-0602](../adr/0602-behaviour-requirem
 | SEC-006 | If a key passes its rate limit, the app refuses the attempt and stores no raw key. |
 | SEC-007 | If a webhook body, secret, or timestamp is wrong, the signature check fails. |
 | SEC-008 | If a webhook URL points to a private address or has no HTTPS, the app refuses it. |
+| SEC-009 | The app serves `/.well-known/security.txt` with the configured contact and an expiry one week ahead, per RFC 9116. |

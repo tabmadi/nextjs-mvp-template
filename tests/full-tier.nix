@@ -58,6 +58,7 @@ pkgs.testers.runNixOSTest {
             "-e DATABASE_URL='${appUrl}' "
             "-e AUTH_SECRET=local-full-tier-secret-with-at-least-32-characters "
             "-e AUTH_URL=http://server:3000 "
+            "-e SECURITY_CONTACT=mailto:security@example.com "
             "app:latest"
         )
         try:

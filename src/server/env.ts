@@ -8,6 +8,10 @@ const schema = z.object({
   DATABASE_URL: required,
   AUTH_SECRET: required.min(32, "must have at least 32 characters"),
   AUTH_URL: z.url({ error: "must be an http or https URL" }),
+  // The address that `/.well-known/security.txt` gives for vulnerability reports, per RFC 9116.
+  SECURITY_CONTACT: z
+    .string()
+    .regex(/^(?:mailto:|https:\/\/)\S+$/u, "must be a mailto: or https: URI"),
   // The source ranges of the proxy in front of the app. Empty trusts no forwarded client address.
   TRUSTED_PROXY_RANGES: z
     .string()
