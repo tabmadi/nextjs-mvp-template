@@ -60,6 +60,23 @@ Sources:
 - [Stripe API versioning](https://docs.stripe.com/api/versioning) and [GitHub REST API versions](https://docs.github.com/en/rest/about-the-rest-api/api-versions), which name a version with a date in a header.
 - [RFC 9110, section 12.5.5](https://www.rfc-editor.org/rfc/rfc9110#section-12.5.5), for `Vary`.
 
+### Serving an older date
+
+| Option | 4 No new server | Verdict |
+| --- | --- | --- |
+| **Expand and contract** | **Yes** | **Chosen first.** The new field joins the old one, and the old one goes when no client reads it. No date is added. It cannot change the meaning of a field |
+| **Step-back changes in one layer** | **Yes** | **Chosen for a true break.** Handlers produce only the latest shape. One function per breaking change maps a response back one date. Stripe serves its old versions this way |
+| The old build kept deployed, routed by the date | No. A second app runs for each live date | Rejected on driver 4 |
+| A gateway that rewrites the body | No. A gateway runs in front of the app | Rejected on driver 4 |
+| A version check in each handler | Yes | Rejected. Business logic and old shapes mix, and no handler stays readable |
+
+Sources:
+
+- [Stripe, APIs as infrastructure](https://stripe.com/blog/api-versioning), for step-back version change modules.
+- [Introduce Version Mediator](https://interface-refactoring.github.io/refactorings/introduceversionmediator), for the gateway shape.
+- [Google AIP-180](https://google.aip.dev/180), for backward compatible changes.
+- [RFC 9745](https://www.rfc-editor.org/rfc/rfc9745), for `Deprecation`, and [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594), for `Sunset`.
+
 ### The viewer of the public docs
 
 | Option | 6 Readable docs | Shape | Verdict |
@@ -85,7 +102,35 @@ Both helpers wrap the handler in `withApiCredential` of `src/server/http/api.ts`
 
 Each later response, success or error, echoes the resolved date in `Api-Version`. `respond` of `src/server/http/problem.ts` adds `Vary: Api-Version` to every response of the API, so a cache keys on the date. The date comes from the request alone. No credential or organization stores one.
 
-A change that adds an endpoint, an optional input, or a response field keeps the date. A change that removes or renames a field, changes a type, or adds a required input is breaking. A breaking change adds a new date. The API then also serves the date before it, through a layer that turns each response back into the old shape.
+A change that adds an endpoint, an optional input, or a response field keeps the date. A change that removes or renames a field, changes a type, or adds a required input is breaking. A breaking change tries expand and contract first: the new field joins the old one, and the old one goes when no client reads it. A true break adds a new date. The API then also serves the date before it, through a step-back layer:
+
+1. **A handler writes only the latest shape.** No handler compares dates.
+2. **Each breaking change is one `Change` value.** It holds the date that introduced it, the routes that it touches, a doc line, and two functions. `down` maps a response back one date, and `up` maps an old request forward.
+3. **`respond` compares dates.** It walks the changes from newest to oldest, stops at the date of the request, and applies `down` to the body.
+
+```ts
+type Change = {
+  date: string;
+  routes: string[];
+  doc: string;
+  down: (body: Record<string, unknown>) => void;
+  up?: (body: Record<string, unknown>) => void;
+};
+
+const renameText: Change = {
+  date: "2027-03-01",
+  routes: ["GET /api/notes"],
+  doc: "`text` is renamed to `body`.",
+  down: (b) => {
+    b.text = b.body;
+    delete b.body;
+  },
+};
+
+const changes: Change[] = [renameText]; // newest first
+```
+
+Each change knows only the date before it, so a client two dates behind gets two steps in order. A change of behavior cannot be mapped, so only there a handler reads the date. Each `down` and `up` has a test, and the `doc` lines are the migration notes. After the sunset, the old date leaves `API_VERSIONS` and its `Change` leaves the list. A response to the old date carries `Deprecation` per RFC 9745, `Sunset` per RFC 8594, and a `Link` to the notes. The log records the date of each request, so the team sees who still sends the old one.
 
 The wrapper then reads `Authorization: Bearer sk_...`, finds the active credential, and applies a limit of 300 requests a minute to each credential. A credential acts as a member of its organization, so it reads and writes data but never manages the organization.
 
@@ -130,7 +175,7 @@ A webhook is signed with HMAC-SHA256 over the timestamp and the body, in the `We
 - A path of the API holds no version.
 - Every request to an endpoint with a contract sends `Api-Version` with a date of `API_VERSIONS`. A missing or unknown date gets 400 with the type `urn:problem-type:invalid_api_version`. `(CI: ci)`
 - Every response after the date resolves echoes it in `Api-Version`, and every API response carries `Vary: Api-Version`. `(CI: ci)`
-- A breaking change of a contract adds a new date, and the API serves that date and the one before it.
+- A breaking change of a contract adds a new date, and the API serves that date and the one before it. One `Change` value maps a response back one date, and only `respond` compares dates.
 - A request schema is a `strictObject`. A response schema is never a `looseObject`, `z.any`, or `z.unknown`, because those keep extra fields.
 - Every API route except the OpenAPI document and the health check runs through `withApiCredential`. No route reads the `Authorization` header itself.
 - The OpenAPI document and `/docs/api` need no credential. The page loads the Redoc bundle of the pinned package from this origin, and no file from another origin. `(CI: ci)`
