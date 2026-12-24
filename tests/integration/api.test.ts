@@ -1,8 +1,9 @@
 import { sql } from "drizzle-orm";
 import { beforeEach, describe, expect, test as it, vi } from "vitest";
-import { GET, POST } from "@/app/api/v1/notes/route";
+import { GET, POST } from "@/app/api/notes/route";
 import { type Database, getDb } from "@/server/db/client";
 import { notes } from "@/server/db/schema";
+import { LATEST_API_VERSION } from "@/server/http/versions";
 import * as repo from "@/server/repositories/api-credentials";
 import {
   authenticateApiCredential,
@@ -25,14 +26,17 @@ async function credential() {
 }
 
 function request(method: string, secret: string | null, body?: unknown, key?: string) {
-  const headers = new Headers({ "content-type": "application/json" });
+  const headers = new Headers({
+    "content-type": "application/json",
+    "api-version": LATEST_API_VERSION,
+  });
   if (secret) {
     headers.set("authorization", `Bearer ${secret}`);
   }
   if (key) {
     headers.set("idempotency-key", key);
   }
-  return new Request("http://localhost/api/v1/notes", {
+  return new Request("http://localhost/api/notes", {
     method,
     headers,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -41,7 +45,7 @@ function request(method: string, secret: string | null, body?: unknown, key?: st
 
 async function noteScope(key: string) {
   const { owner } = await credential();
-  return { organizationId: owner.organizationId, route: "POST /api/v1/notes", key };
+  return { organizationId: owner.organizationId, route: "POST /api/notes", key };
 }
 
 function addNote(db: Database, organizationId: string) {
@@ -176,7 +180,7 @@ describe("the notes API", () => {
       return { status: 201, body: {} };
     };
     await runIdempotent(scope, "{}", operation);
-    await runIdempotent({ ...scope, route: "POST /api/v1/other" }, "{}", operation);
+    await runIdempotent({ ...scope, route: "POST /api/other" }, "{}", operation);
     expect(await countNotes()).toBe(2);
   });
 });

@@ -19,15 +19,11 @@ tools-fetch: in-shell
     tabkit-tools fetch
 
 # Run the app against the local database: the inner loop, per ADR-0212
-dev: in-shell
+dev: in-shell redoc
     bun run next dev
 
-# Show the API of the running dev server in a local Scalar page, per ADR-0303. Set API_CREDENTIAL first. Stop it with Ctrl+C
-api-docs: in-shell
-    tabkit-api-docs http://localhost:3000/api/v1/openapi.json
-
 # Production build, as standalone output
-build: in-shell
+build: in-shell redoc
     bun run next build
     cp -r .next/static .next/standalone/.next/static
     if [ -d public ]; then cp -r public .next/standalone/public; fi
@@ -189,6 +185,12 @@ template-drift: in-shell
 # Copy each shared file that differs from the pinned template, per ADR-0102
 template-sync: in-shell
     tabkit-template sync
+
+# Copy the Redoc bundle of the pinned package into public/, where /docs/api loads it, per ADR-0303
+[private]
+redoc: in-shell
+    mkdir -p public
+    cp node_modules/redoc/bundles/redoc.standalone.js public/
 
 [private]
 in-shell:

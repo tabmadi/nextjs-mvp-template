@@ -8,6 +8,8 @@
 
 # Next.js
 /.next/
+# The Redoc bundle, copied from its package at build time, per ADR-0303
+/public/redoc.standalone.js
 /out/
 next-env.d.ts
 

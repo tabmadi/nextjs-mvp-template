@@ -35,6 +35,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
+    "redoc": "3.4.2",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vitest": "5.1.2"

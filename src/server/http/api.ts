@@ -5,6 +5,7 @@ import type { Actor } from "../domain/authorization";
 import { authenticateApiCredential, runIdempotent, runWrite } from "../services/api-credentials";
 import { allowAttempt } from "../services/rate-limit";
 import { problem, respond } from "./problem";
+import { API_VERSIONS, resolveApiVersion } from "./versions";
 
 /** An error of the public API of ADR-0303, as RFC 9457 problem details. */
 export function apiError(
@@ -21,9 +22,12 @@ const API_RATE_LIMIT = { limit: 300, windowSeconds: 60 };
 export type ApiActor = Actor & { credentialId: string };
 type Handler = (request: Request, actor: ApiActor) => Response | Promise<Response>;
 
-/** Authenticates `Authorization: Bearer sk_...`, applies the limit of the credential, and maps errors. */
+/**
+ * Resolves `Api-Version`, authenticates `Authorization: Bearer sk_...`, applies the limit of the credential, and maps errors.
+ * Each response after the resolution echoes the date.
+ */
 export function withApiCredential(handler: Handler) {
-  return async (request: Request) => {
+  const authenticated = async (request: Request) => {
     const secret = bearerCredential(request.headers.get("authorization"));
     if (!secret) {
       return apiError(401, "Send a credential as `Authorization: Bearer sk_...`.");
@@ -43,6 +47,20 @@ export function withApiCredential(handler: Handler) {
       console.error("api error", error);
       return apiError(500, "Something failed on our side. Retry the request.");
     }
+  };
+  return async (request: Request) => {
+    const version = resolveApiVersion(request.headers.get("api-version"));
+    if (!version) {
+      const known = API_VERSIONS.map((date) => `\`${date}\``).join(", ");
+      return apiError(
+        400,
+        `Send \`Api-Version\` with a known date: ${known}.`,
+        "invalid_api_version",
+      );
+    }
+    const response = await authenticated(request);
+    response.headers.set("api-version", version);
+    return response;
   };
 }
 

@@ -18,4 +18,8 @@ What the public API does, per [ADR-0602](../adr/0602-behaviour-requirements.md) 
 | API-010 | If the body of a write does not match the contract of its endpoint, the app answers 422 and does no work. |
 | API-011 | When an endpoint answers, the response and its stored copy hold only the fields of the contract. |
 | API-012 | If a response does not match the contract of its endpoint, the app answers 500 and keeps no work. |
-| API-013 | When a request with a valid credential asks for the OpenAPI document, the app returns every endpoint of the public API. |
+| API-013 | When any client asks for the OpenAPI document, the app returns every endpoint of the public API, with no credential. |
+| API-014 | When the app serves the OpenAPI document, each operation declares the `Api-Version` header as required. |
+| API-015 | If an API request sends no `Api-Version` or an unknown date, the app answers 400 with RFC 9457 problem details and does no work. |
+| API-016 | When an API request sends a known `Api-Version`, each response echoes the date and carries `Vary: Api-Version`. |
+| API-017 | When anyone opens `/docs/api`, the app shows the OpenAPI document with no sign-in and loads no file from another origin. |

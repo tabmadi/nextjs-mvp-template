@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 // Every response carries these headers, per ADR-0400. The app loads nothing from another origin.
 // Next.js inlines its bootstrap scripts, so `script-src` allows inline. Development also needs eval for fast refresh.
-const csp = [
+const directives = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
@@ -13,7 +13,10 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-].join("; ");
+];
+const csp = directives.join("; ");
+// The viewer at /docs/api runs its search in a worker from a `blob:` URL.
+const docsCsp = [...directives, "worker-src 'self' blob:"].join("; ");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
@@ -29,7 +32,13 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // Nor may `next dev` write its upgrade notes into an AGENTS.md.
   experimental: { agentUpgrade: false },
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  // A tab from an older build reloads on its next navigation, per ADR-0303. The flake sets the commit.
+  deploymentId: process.env["BUILD_VERSION"] ?? "dev",
+  // For one header key, the last match wins.
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    { source: "/docs/api", headers: [{ key: "Content-Security-Policy", value: docsCsp }] },
+  ],
 };
 
 export default nextConfig;

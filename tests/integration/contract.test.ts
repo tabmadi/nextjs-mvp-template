@@ -2,12 +2,13 @@ import { readdirSync } from "node:fs";
 import { sql } from "drizzle-orm";
 import { beforeEach, expect, test as it, vi } from "vitest";
 import { z } from "zod";
-import { POST } from "@/app/api/v1/notes/route";
-import { GET as getDocument } from "@/app/api/v1/openapi.json/route";
+import { POST } from "@/app/api/notes/route";
+import { GET as getDocument } from "@/app/api/openapi.json/route";
 import { getDb } from "@/server/db/client";
 import { notes } from "@/server/db/schema";
 import { type WriteContract, writeRoute } from "@/server/http/contract";
 import { contracts } from "@/server/http/contracts";
+import { LATEST_API_VERSION } from "@/server/http/versions";
 import { createApiCredential } from "@/server/services/api-credentials";
 import { registerActor, resetDatabase } from "../helpers";
 
@@ -25,16 +26,19 @@ beforeEach(async () => {
 });
 
 function post(body: string, key?: string) {
-  const headers = new Headers({ authorization: `Bearer ${secret}` });
+  const headers = new Headers({
+    authorization: `Bearer ${secret}`,
+    "api-version": LATEST_API_VERSION,
+  });
   if (key) {
     headers.set("idempotency-key", key);
   }
-  return new Request("http://localhost/api/v1/notes", { method: "POST", headers, body });
+  return new Request("http://localhost/api/notes", { method: "POST", headers, body });
 }
 
 const contract = {
   method: "post",
-  path: "/api/v1/notes",
+  path: "/api/notes",
   summary: "A test endpoint",
   body: z.strictObject({}),
   responses: { 201: z.object({ id: z.string(), items: z.array(z.object({ id: z.string() })) }) },
@@ -88,11 +92,10 @@ it("API-012 a response outside the contract gets 500 and keeps no work", async (
   expect(rows).toEqual([]);
 });
 
-it("API-013 the OpenAPI document needs a credential and holds every endpoint", async () => {
-  const url = "http://localhost/api/v1/openapi.json";
-  expect((await getDocument(new Request(url))).status).toBe(401);
-  const headers = { authorization: `Bearer ${secret}` };
-  const document = await (await getDocument(new Request(url, { headers }))).json();
+it("API-013 the OpenAPI document needs no credential and holds every endpoint", async () => {
+  const response = getDocument();
+  expect(response.status).toBe(200);
+  const document = await response.json();
 
   const declared = contracts
     .map(({ method, path }) => `${method} ${path}`)
@@ -104,18 +107,40 @@ it("API-013 the OpenAPI document needs a credential and holds every endpoint", a
   );
   expect(documented.sort()).toEqual(declared);
 
-  // Each route file under /api/v1 exports exactly the methods of its contracts.
-  const files = readdirSync("src/app/api/v1", { recursive: true, encoding: "utf8" }).filter(
-    (file) => file.endsWith("route.ts") && !file.startsWith("openapi.json"),
+  // Each route file under /api, except the document and the health check, exports exactly the methods of its contracts.
+  const files = readdirSync("src/app/api", { recursive: true, encoding: "utf8" }).filter(
+    (file) =>
+      file.endsWith("route.ts") && !file.startsWith("openapi.json") && !file.startsWith("health"),
   );
   const exported: string[] = [];
   for (const file of files) {
     const folder = file.replace(ROUTE_FILE, "");
-    const route: object = await import(`../../src/app/api/v1/${folder}/route.ts`);
+    const route: object = await import(`../../src/app/api/${folder}/route.ts`);
     const path = folder.replace(PARAM, "{$<name>}");
     for (const method of Object.keys(route)) {
-      exported.push(`${method.toLowerCase()} /api/v1/${path}`);
+      exported.push(`${method.toLowerCase()} /api/${path}`);
     }
   }
   expect(exported.sort((a, b) => a.localeCompare(b))).toEqual(declared);
+});
+
+const documentShape = z.object({
+  paths: z.record(
+    z.string(),
+    z.record(
+      z.string(),
+      z.object({ parameters: z.array(z.object({ name: z.string(), in: z.string() }).loose()) }),
+    ),
+  ),
+});
+
+it("API-014 every operation of the document declares the required Api-Version header", async () => {
+  const { paths } = documentShape.parse(await getDocument().json());
+  const operations = Object.values(paths).flatMap((methods) => Object.values(methods));
+  expect(operations.length).toBe(contracts.length);
+  for (const { parameters } of operations) {
+    expect(parameters).toContainEqual(
+      expect.objectContaining({ name: "Api-Version", in: "header", required: true }),
+    );
+  }
 });

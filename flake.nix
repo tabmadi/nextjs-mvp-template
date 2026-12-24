@@ -63,10 +63,13 @@
             // {
               pname = "app";
               version = (builtins.fromJSON (builtins.readFile ./package.json)).version;
+              # The Next.js deploymentId, so a tab from an older build reloads, per ADR-0303.
+              BUILD_VERSION = inputs.self.rev or inputs.self.dirtyRev or "dev";
               buildPhase = ''
                 runHook preBuild
                 node node_modules/next/dist/bin/next build
                 mkdir -p public
+                cp node_modules/redoc/bundles/redoc.standalone.js public/
                 runHook postBuild
               '';
               installPhase = ''

@@ -1,11 +1,11 @@
 # ADR-0303: Public API
 
 - **Status:** Accepted
-- **Decides:** The public API: bearer credentials, a contract for each endpoint, RFC 9457 errors, idempotent writes, and signed webhooks.
+- **Decides:** The public API: bearer credentials, a contract for each endpoint, a date version in a header, public docs, RFC 9457 errors, idempotent writes, and signed webhooks.
 
 ## Context
 
-Customers call the API from code, CI, and agents that this repo does not deploy. A network failure can end a request after the server did its work, and the client cannot tell. So a client retries, and a retried write must not run twice. [ADR-0304](0304-identity-and-authorization.md) decides how a credential is stored. This ADR decides how the API uses it.
+Customers call the API from code, CI, and agents that this repo does not deploy. That code changes on its own schedule, so a change to the API can break it without notice. A network failure can end a request after the server did its work, and the client cannot tell. So a client retries, and a retried write must not run twice. [ADR-0304](0304-identity-and-authorization.md) decides how a credential is stored. This ADR decides how the API uses it.
 
 ## Decision drivers
 
@@ -13,6 +13,8 @@ Customers call the API from code, CI, and agents that this repo does not deploy.
 2. **One contract.** Every endpoint authenticates, limits, and fails in the same way.
 3. **No leaks.** A response never holds a field that the API does not promise.
 4. **No new server.** The API runs in the app and its PostgreSQL, per [ADR-0000](0000-foundations.md).
+5. **Stable clients.** A client names the contract that it was written against, and a breaking change never reaches it silently.
+6. **Readable docs.** Anyone can read the contract in a browser, and the page loads nothing from another origin.
 
 ## Considered options
 
@@ -44,19 +46,54 @@ Sources:
 - [Zod](https://zod.dev/), [zod-openapi](https://github.com/samchungy/zod-openapi), [Hono Zod OpenAPI](https://hono.dev/examples/zod-openapi), [oRPC](https://orpc.dev/).
 - The comparison is our own, on one sample endpoint. It has no public source.
 
+### The version of the contract
+
+| Option | 5 Stable clients | Verdict |
+| --- | --- | --- |
+| A number in the path, such as `/api/v1/notes` | Partly. One breaking change moves every URL, so a client changes each call | Rejected. The URL of a resource changes with its contract |
+| An optional date header, with the latest date as the default | No. A client that sends no date gets each breaking change | Rejected on driver 5 |
+| A date stored for each credential, which a request can override | Yes, but the date is hidden state that a reader of the request cannot see | Rejected. It adds a column and a setting for no gain at this size |
+| **A required date header, `Api-Version`** | **Yes. Each request names its contract, and a missing date fails at once** | **Chosen** |
+
+Sources:
+
+- [Stripe API versioning](https://docs.stripe.com/api/versioning) and [GitHub REST API versions](https://docs.github.com/en/rest/about-the-rest-api/api-versions), which name a version with a date in a header.
+- [RFC 9110, section 12.5.5](https://www.rfc-editor.org/rfc/rfc9110#section-12.5.5), for `Vary`.
+
+### The viewer of the public docs
+
+| Option | 6 Readable docs | Shape | Verdict |
+| --- | --- | --- | --- |
+| No viewer. The reader opens the JSON | No. A reader without a tool sees raw JSON | none | Rejected on driver 6 |
+| Swagger UI | Yes | A bundle and a style sheet. Its default sends requests from the page | Rejected. A page that sends requests asks the reader for a credential |
+| Scalar | Yes | One bundle. Its default holds a client that sends requests | Rejected for the same reason |
+| **Redoc** | **Yes** | **One MIT bundle that only renders** | **Chosen. It is a read-only renderer** |
+
+Sources:
+
+- [Redoc](https://github.com/Redocly/redoc), [Scalar](https://github.com/scalar/scalar), [Swagger UI](https://github.com/swagger-api/swagger-ui).
+
 ## Decision
 
 Each endpoint has a contract in `src/server/http/contracts.ts`: its method, its path, the Zod schema of its body, and the Zod schema of each response. `readRoute` and `writeRoute` of `src/server/http/contract.ts` run it. They check the request and filter the response. Only their `reply` function makes a response, and it removes each field that the schema does not name. A write filters its response before it stores the response. A response that does not match its schema gives a 500 and rolls back the work.
 
-A contract checks the shape of a request. A business rule stays in the domain, per [ADR-0300](0300-data.md). `GET /api/v1/openapi.json` returns the OpenAPI document of every contract, and it needs a credential.
+A contract checks the shape of a request. A business rule stays in the domain, per [ADR-0300](0300-data.md).
 
-Both helpers wrap the handler in `withApiCredential` of `src/server/http/api.ts`. The wrapper reads `Authorization: Bearer sk_...`, finds the active credential, and applies a limit of 300 requests a minute to each credential. A credential acts as a member of its organization, so it reads and writes data but never manages the organization.
+A path holds no version. Every endpoint is under `/api/`, and its URL stays the same when its contract changes.
+
+Both helpers wrap the handler in `withApiCredential` of `src/server/http/api.ts`. The wrapper first reads `Api-Version`, a date that names the contract of the request. `API_VERSIONS` in `src/server/http/versions.ts` lists the known dates, and the first is `2026-12-24`. A missing or unknown date gets 400, with no work done.
+
+Each later response, success or error, echoes the resolved date in `Api-Version`. `respond` of `src/server/http/problem.ts` adds `Vary: Api-Version` to every response of the API, so a cache keys on the date. The date comes from the request alone. No credential or organization stores one.
+
+A change that adds an endpoint, an optional input, or a response field keeps the date. A change that removes or renames a field, changes a type, or adds a required input is breaking. A breaking change adds a new date. The API then also serves the date before it, through a layer that turns each response back into the old shape.
+
+The wrapper then reads `Authorization: Bearer sk_...`, finds the active credential, and applies a limit of 300 requests a minute to each credential. A credential acts as a member of its organization, so it reads and writes data but never manages the organization.
 
 Every error is [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details, served as `application/problem+json`, by `src/server/http/problem.ts`. It has `type`, `title`, `status`, and `detail`. `type` is `about:blank`, except where two errors share a status. That case takes a URN, `urn:problem-type:<kind>`, so a client can branch on it:
 
 | Status | `type` | When |
 | --- | --- | --- |
-| 400 | `urn:problem-type:invalid_json`, `urn:problem-type:invalid_idempotency_key` | The request is malformed |
+| 400 | `urn:problem-type:invalid_api_version`, `urn:problem-type:invalid_json`, `urn:problem-type:invalid_idempotency_key` | The date is missing or unknown, or the request is malformed |
 | 401 | `about:blank` | The credential is missing, unknown, or revoked |
 | 409 | `about:blank` | The first request with this Idempotency-Key still runs |
 | 422 | `urn:problem-type:invalid_request`, a kind of the resource, or `urn:problem-type:idempotency_key_reused` | The body does not match the contract, the input fails a rule, or the key came with another body |
@@ -69,6 +106,12 @@ A retry with the same key and body gets the stored response. A retry with anothe
 
 The operation receives the database of the transaction and does all its database work on it. A write with no key also runs in one transaction. A transaction cannot roll back an email or a call to another service. Such an effect needs its own protection against a repeat.
 
+The docs are public. `GET /api/openapi.json` returns the OpenAPI document of every contract, with no credential. Each operation in it declares `Api-Version` as a required header. `/docs/api` is a static page that renders the document with the Redoc standalone bundle.
+
+The bundle comes from the pinned `redoc` package. The build copies it into `public/`, so the app serves it from its own origin and no CDN serves it. The page turns off the telemetry of Redoc, and its Content-Security-Policy adds only `worker-src blob:` for the search of Redoc.
+
+The app sets the Next.js `deploymentId` to the build version, which is the commit of the flake. A tab from an older build then does a full reload on its next navigation.
+
 A webhook is signed with HMAC-SHA256 over the timestamp and the body, in the `Webhook-Signature` header, per `src/server/domain/webhooks.ts`. A receiver rejects a signature older than five minutes. The app never delivers a webhook to a private, loopback, or link-local address.
 
 ## Consequences
@@ -77,13 +120,21 @@ A webhook is signed with HMAC-SHA256 over the timestamp and the body, in the `We
 - Two keys can share one lock value. Then one request gets 409 and succeeds on a retry.
 - Each idempotent write adds a row. A job that deletes old rows is the project's to add when the table grows.
 - A client that sends no key gets no retry safety. The API accepts such a write.
+- A client must send `Api-Version` on each call, so a quick test with `curl` needs one more header.
+- Anyone can read the contract. A project that keeps an endpoint secret keeps it out of the public API.
 - The notes API is the sample endpoint. A project replaces it with its own resources and keeps the wrapper.
 
 ## Rules
 
-- Every endpoint under `/api/v1/` except the OpenAPI document has a contract and runs through `readRoute` or `writeRoute`. `(CI: ci)`
+- Every endpoint under `/api/` except the OpenAPI document and the health check has a contract and runs through `readRoute` or `writeRoute`. `(CI: ci)`
+- A path of the API holds no version.
+- Every request to an endpoint with a contract sends `Api-Version` with a date of `API_VERSIONS`. A missing or unknown date gets 400 with the type `urn:problem-type:invalid_api_version`. `(CI: ci)`
+- Every response after the date resolves echoes it in `Api-Version`, and every API response carries `Vary: Api-Version`. `(CI: ci)`
+- A breaking change of a contract adds a new date, and the API serves that date and the one before it.
 - A request schema is a `strictObject`. A response schema is never a `looseObject`, `z.any`, or `z.unknown`, because those keep extra fields.
-- Every API route runs through `withApiCredential`. No route reads the `Authorization` header itself.
+- Every API route except the OpenAPI document and the health check runs through `withApiCredential`. No route reads the `Authorization` header itself.
+- The OpenAPI document and `/docs/api` need no credential. The page loads the Redoc bundle of the pinned package from this origin, and no file from another origin. `(CI: ci)`
+- The Next.js `deploymentId` is the build version.
 - Every API error is RFC 9457 problem details, served as `application/problem+json`. `type` is `about:blank`, except where two errors share a status, which takes a `urn:problem-type:` URN. `(ref: RFC 9457)`
 - A credential acts as a member of its organization.
 - A write that a client may retry accepts `Idempotency-Key`. A retry with the same key and body returns the first response, and the work runs once.

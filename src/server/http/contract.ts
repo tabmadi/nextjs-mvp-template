@@ -8,7 +8,7 @@ import { respond } from "./problem";
 /** One endpoint of the public API, per ADR-0303. It checks each request, filters each response, and writes the OpenAPI document. */
 export type Contract = {
   method: "get" | "post" | "put" | "patch" | "delete";
-  path: `/api/v1/${string}`;
+  path: `/api/${string}`;
   summary: string;
   responses: Record<number, z.ZodType>;
 };

@@ -102,7 +102,7 @@ just db-migrate
 just dev                          # the inner loop
 ```
 
-`just api-docs` shows the API of the running dev server in a local Scalar page. Create a credential at `/account/api-credentials`, and set it as `API_CREDENTIAL` first.
+`/docs/api` on the running app shows the public API. [The API guide](docs/guide/call-the-api.md) shows a call with `curl`.
 
 `just check` is the gate: lint, test, and build. Run it before you finish a change. `just ci` runs exactly what CI runs, and the `pre-push` hook runs it, per [the testing guide](docs/guide/testing.md). `just full-tier` runs the production setup in a VM, which is the full tier of ADR-0212. `just ci` runs it too.
 

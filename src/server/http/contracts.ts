@@ -10,14 +10,14 @@ const note = z.object({
 
 export const listNotesContract = {
   method: "get",
-  path: "/api/v1/notes",
+  path: "/api/notes",
   summary: "List the recent notes of the organization",
   responses: { 200: z.object({ data: z.array(note) }) },
 } as const satisfies Contract;
 
 export const createNoteContract = {
   method: "post",
-  path: "/api/v1/notes",
+  path: "/api/notes",
   summary: "Create a note",
   body: z.strictObject({ title: z.string(), body: z.string() }),
   responses: { 201: note, 422: errorBody },

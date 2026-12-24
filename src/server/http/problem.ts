@@ -21,11 +21,11 @@ export function problem(status: number, detail: string, kind?: string): Problem 
   };
 }
 
-/** A JSON response. An error goes out as `application/problem+json`. */
+/** A JSON response. An error goes out as `application/problem+json`. The body depends on `Api-Version`, so a cache keys on it. */
 export function respond(status: number, body: unknown, headers?: Record<string, string>): Response {
   const contentType = status >= 400 ? "application/problem+json" : "application/json";
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": contentType, ...headers },
+    headers: { "content-type": contentType, vary: "Api-Version", ...headers },
   });
 }

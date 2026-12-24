@@ -5,7 +5,7 @@ What the app does, per [ADR-0602](../adr/0602-behaviour-requirements.md). One fi
 | File | Prefix | Module |
 | --- | --- | --- |
 | [accounts](accounts.md) | `ACC` | Registration, sign-in, the second factor, password reset, sessions, organizations, and API credentials |
-| [api](api.md) | `API` | The public API: credentials, RFC 9457 errors, and idempotent writes |
+| [api](api.md) | `API` | The public API: credentials, versions, RFC 9457 errors, idempotent writes, and the public docs |
 | [security](security.md) | `SEC` | Client addresses, metrics access, rate limits, signed webhooks, and `security.txt` |
 | [environment](environment.md) | `ENV` | The check of the environment variables at start |
 | [notes](notes.md) | `NOTE` | The sample module: notes in an organization |
