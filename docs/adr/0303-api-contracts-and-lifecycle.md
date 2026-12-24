@@ -79,16 +79,18 @@ Sources:
 
 ### The viewer of the public docs
 
-| Option | 6 Readable docs | Shape | Verdict |
-| --- | --- | --- | --- |
-| No viewer. The reader opens the JSON | No. A reader without a tool sees raw JSON | none | Rejected on driver 6 |
-| Swagger UI | Yes | A bundle and a style sheet. Its default sends requests from the page | Rejected. A page that sends requests asks the reader for a credential |
-| Scalar | Yes | One bundle. Its default holds a client that sends requests | Rejected for the same reason |
-| **Redoc** | **Yes** | **One MIT bundle that only renders** | **Chosen. It is a read-only renderer** |
+| Option | 6 Readable docs | Weight | Requests to another origin, measured under the CSP | Verdict |
+| --- | --- | --- | --- | --- |
+| No viewer. The reader opens the JSON | No. A reader without a tool sees raw JSON | none | none | Rejected on driver 6 |
+| Swagger UI | Yes | 1.8 MB, a style sheet, and an init script | its validator, unless turned off | Rejected. Heavier, in three parts |
+| Stoplight Elements | Yes | 2.1 MB and a style sheet | not measured | Rejected. Heavier, in two parts |
+| Redoc 3 | Yes | 2.5 MB, one file | telemetry unless turned off, and its logo always | Rejected. A request that no option stops |
+| Scalar | Yes | 4.9 MB, one file | none | Rejected. The heaviest, with an AI agent and a request client to turn off |
+| **RapiDoc** | **Yes** | **0.74 MB, one file, no dependencies** | **none** | **Chosen. The lightest. Its request console and search turn off** |
 
 Sources:
 
-- [Redoc](https://github.com/Redocly/redoc), [Scalar](https://github.com/scalar/scalar), [Swagger UI](https://github.com/swagger-api/swagger-ui).
+- [RapiDoc](https://github.com/rapi-doc/RapiDoc), [Redoc](https://github.com/Redocly/redoc), [Scalar](https://github.com/scalar/scalar), [Swagger UI](https://github.com/swagger-api/swagger-ui), [Stoplight Elements](https://github.com/stoplightio/elements).
 
 ## Decision
 
@@ -151,9 +153,9 @@ A retry with the same key and body gets the stored response. A retry with anothe
 
 The operation receives the database of the transaction and does all its database work on it. A write with no key also runs in one transaction. A transaction cannot roll back an email or a call to another service. Such an effect needs its own protection against a repeat.
 
-The docs are public. `GET /api/openapi.json` returns the OpenAPI document of every contract, with no credential. Each operation in it declares `Api-Version` as a required header. `/docs/api` is a static page that renders the document with the Redoc standalone bundle.
+The docs are public. `GET /api/openapi.json` returns the OpenAPI document of every contract, with no credential. Each operation in it declares `Api-Version` as a required header. `/docs/api` is a static page that renders the document with RapiDoc, read-only, with no request console and no search.
 
-The bundle comes from the pinned `redoc` package. The build copies it into `public/`, so the app serves it from its own origin and no CDN serves it. The page turns off the telemetry of Redoc, and its Content-Security-Policy adds only `worker-src blob:` for the search of Redoc.
+The file comes from the pinned `rapidoc` package. The build copies it into `public/`, so the app serves it from its own origin and no CDN serves it. The page has the Content-Security-Policy of every other page.
 
 The app sets the Next.js `deploymentId` to the build version, which is the commit of the flake. A tab from an older build then does a full reload on its next navigation.
 
@@ -178,7 +180,7 @@ A webhook is signed with HMAC-SHA256 over the timestamp and the body, in the `We
 - A breaking change of a contract adds a new date, and the API serves that date and the one before it. One `Change` value maps a response back one date, and only `respond` compares dates.
 - A request schema is a `strictObject`. A response schema is never a `looseObject`, `z.any`, or `z.unknown`, because those keep extra fields.
 - Every API route except the OpenAPI document and the health check runs through `withApiCredential`. No route reads the `Authorization` header itself.
-- The OpenAPI document and `/docs/api` need no credential. The page loads the Redoc bundle of the pinned package from this origin, and no file from another origin. `(CI: ci)`
+- The OpenAPI document and `/docs/api` need no credential. The page loads the RapiDoc file of the pinned package from this origin, and no file from another origin. `(CI: ci)`
 - The Next.js `deploymentId` is the build version.
 - Every API error is RFC 9457 problem details, served as `application/problem+json`. `type` is `about:blank`, except where two errors share a status, which takes a `urn:problem-type:` URN. `(ref: RFC 9457)`
 - A credential acts as a member of its organization.

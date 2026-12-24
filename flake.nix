@@ -69,7 +69,7 @@
                 runHook preBuild
                 node node_modules/next/dist/bin/next build
                 mkdir -p public
-                cp node_modules/redoc/bundles/redoc.standalone.js public/
+                cp node_modules/rapidoc/dist/rapidoc-min.js public/
                 runHook postBuild
               '';
               installPhase = ''

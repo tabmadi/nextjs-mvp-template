@@ -19,11 +19,11 @@ tools-fetch: in-shell
     tabkit-tools fetch
 
 # Run the app against the local database: the inner loop, per ADR-0212
-dev: in-shell redoc
+dev: in-shell rapidoc
     bun run next dev
 
 # Production build, as standalone output
-build: in-shell redoc
+build: in-shell rapidoc
     bun run next build
     cp -r .next/static .next/standalone/.next/static
     if [ -d public ]; then cp -r public .next/standalone/public; fi
@@ -186,11 +186,11 @@ template-drift: in-shell
 template-sync: in-shell
     tabkit-template sync
 
-# Copy the Redoc bundle of the pinned package into public/, where /docs/api loads it, per ADR-0303
+# Copy the RapiDoc file of the pinned package into public/, where /docs/api loads it, per ADR-0303
 [private]
-redoc: in-shell
+rapidoc: in-shell
     mkdir -p public
-    cp node_modules/redoc/bundles/redoc.standalone.js public/
+    cp node_modules/rapidoc/dist/rapidoc-min.js public/
 
 [private]
 in-shell:

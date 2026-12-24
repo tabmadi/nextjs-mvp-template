@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { beforeEach, describe, expect, test as it } from "vitest";
 import { GET, POST } from "@/app/api/notes/route";
 import { GET as docsPage } from "@/app/docs/api/route";
-import { REDOC_BUNDLE } from "@/server/http/api-docs";
+import { VIEWER_FILE } from "@/server/http/api-docs";
 import { LATEST_API_VERSION } from "@/server/http/versions";
 import { createApiCredential } from "@/server/services/api-credentials";
 import { registerActor, resetDatabase } from "../helpers";
@@ -75,14 +75,14 @@ describe("Api-Version", () => {
 });
 
 describe("the API reference page", () => {
-  it("API-017 anyone gets the page, and it loads Redoc and the document from this origin", async () => {
+  it("API-017 anyone gets the page, and it loads RapiDoc and the document from this origin", async () => {
     const response = docsPage();
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
     const html = await response.text();
-    expect(html).toContain(`from "${REDOC_BUNDLE}"`);
-    expect(html).toContain(`"/api/openapi.json"`);
+    expect(html).toContain(`src="${VIEWER_FILE}"`);
+    expect(html).toContain(`spec-url="/api/openapi.json"`);
     expect(html).not.toMatch(OTHER_ORIGIN);
-    expect(existsSync(`node_modules/redoc/bundles${REDOC_BUNDLE}`)).toBe(true);
+    expect(existsSync(`node_modules/rapidoc/dist${VIEWER_FILE}`)).toBe(true);
   });
 });

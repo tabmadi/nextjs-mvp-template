@@ -20,6 +20,7 @@
     "nodemailer": "10.6.4",
     "pg": "8.23.1",
     "qrcode": "1.5.4",
+    "rapidoc": "15.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
@@ -35,7 +36,6 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
-    "redoc": "3.4.2",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vitest": "5.1.2"

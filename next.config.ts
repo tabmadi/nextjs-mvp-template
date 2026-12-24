@@ -15,8 +15,6 @@ const directives = [
   "frame-ancestors 'none'",
 ];
 const csp = directives.join("; ");
-// The viewer at /docs/api runs its search in a worker from a `blob:` URL.
-const docsCsp = [...directives, "worker-src 'self' blob:"].join("; ");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
@@ -34,11 +32,7 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   // A tab from an older build reloads on its next navigation, per ADR-0303. The flake sets the commit.
   deploymentId: process.env["BUILD_VERSION"] ?? "dev",
-  // For one header key, the last match wins.
-  headers: async () => [
-    { source: "/:path*", headers: securityHeaders },
-    { source: "/docs/api", headers: [{ key: "Content-Security-Policy", value: docsCsp }] },
-  ],
+  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 
 export default nextConfig;

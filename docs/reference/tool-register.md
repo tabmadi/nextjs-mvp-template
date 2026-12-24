@@ -38,7 +38,7 @@ The tier is the exit cost: **1** is months, and it can touch user data. **2** is
 | cocogitto | the commit message check | commitlint, committed |
 | gitleaks | the secret scan | trufflehog, detect-secrets |
 | dprint | JSON, JSONC, TOML, and YAML formatting | Biome, Taplo, yamlfmt, Prettier |
-| Redoc | the viewer of the public API docs | Scalar, Swagger UI, no viewer |
+| RapiDoc | the viewer of the public API docs | Redoc, Scalar, Swagger UI, Stoplight Elements, no viewer |
 | rumdl | Markdown linting and formatting | markdownlint-cli2, mdformat |
 | nixfmt | Nix formatting | none, it is the official formatter of Nix |
 | actionlint | the workflow lint | zizmor |
