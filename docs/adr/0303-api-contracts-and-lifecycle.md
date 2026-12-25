@@ -1,6 +1,7 @@
 # ADR-0303: Public API
 
 - **Status:** Accepted
+- **Related:** [ADR-0000](0000-foundations.md), [ADR-0300](0300-data.md), [ADR-0304](0304-identity-and-authorization.md)
 - **Decides:** The public API: bearer credentials, a contract for each endpoint, a date version in a header, public docs, RFC 9457 errors, idempotent writes, and signed webhooks.
 
 ## Context

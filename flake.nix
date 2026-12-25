@@ -13,7 +13,7 @@
     };
     # A new version is a new tag here.
     tabkit = {
-      url = "github:tabmadi/tabkit/v0.57.2";
+      url = "github:tabmadi/tabkit/v0.58.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.nixos-stable.follows = "nixos";
@@ -62,7 +62,8 @@
             install
             // {
               pname = "app";
-              version = (builtins.fromJSON (builtins.readFile ./package.json)).version;
+              # The app cuts no release, so the commit names the build, per ADR-0112.
+              version = inputs.self.shortRev or inputs.self.dirtyShortRev or "dev";
               # The Next.js deploymentId, so a tab from an older build reloads, per ADR-0303.
               BUILD_VERSION = inputs.self.rev or inputs.self.dirtyRev or "dev";
               buildPhase = ''
@@ -126,7 +127,7 @@
         in
         {
           tabkit.packages = [
-            # A local Scalar page for an OpenAPI document, per ADR-0303.
+            # A local RapiDoc page for an OpenAPI document, per ADR-0303.
             inputs.tabkit.packages.${system}.tabkit-api-docs
             nodejs
             pkgs.biome
@@ -170,7 +171,7 @@
             '';
             test =
               check "test" [ ]
-                "NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project unit --coverage";
+                "NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --config .config/vitest.config.ts --project unit --coverage";
             # The database tests run against a PostgreSQL that lives only inside the check.
             test-integration =
               check "test-integration"
@@ -190,12 +191,12 @@
                   export SECURITY_CONTACT=mailto:security@example.com
                   export DBMATE_NO_DUMP_SCHEMA=true
                   dbmate --env TEST_DATABASE_URL up
-                  NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project database
+                  NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --config .config/vitest.config.ts --project database
                   pg_ctl --wait stop
                 '';
           }
           # The provider mode runs the image in a VM. The self-hosted mode has its own full tier, per ADR-0211.
-          // pkgs.lib.optionalAttrs (pkgs.stdenv.isx86_64 && !builtins.pathExists ./infra) {
+          // pkgs.lib.optionalAttrs (!builtins.pathExists ./infra) {
             full-tier = import ./tests/full-tier.nix {
               inherit pkgs image;
               migrations = ./db/migrations;

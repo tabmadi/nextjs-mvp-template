@@ -1,6 +1,7 @@
 # ADR-0211: Self-hosted mode
 
 - **Status:** Accepted
+- **Related:** [ADR-0000](0000-foundations.md), [ADR-0100](0100-toolchain.md), [ADR-0212](0212-delivery.md)
 - **Decides:** A project with `infra/` runs every service on one owned NixOS machine, with an automatic rollback and off-site backups that the app cannot delete.
 
 ## Context

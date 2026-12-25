@@ -80,9 +80,9 @@ db-new name: in-shell
 full-tier:
     nix build .#checks.x86_64-linux.full-tier --no-link --print-build-logs
 
-# Run the unit tests, with the coverage floor of vitest.config.ts
+# Run the unit tests, with the coverage floor of .config/vitest.config.ts
 test *args: in-shell
-    NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project unit --coverage {{ args }}
+    NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --config .config/vitest.config.ts --project unit --coverage {{ args }}
 
 # Make an empty test database in the local PostgreSQL
 db-test-up: db-up
@@ -94,10 +94,10 @@ db-test-down: in-shell
     if pg_ctl -D {{ pg_dir }} status >/dev/null; then dropdb {{ pg }} --if-exists app_test; fi
 
 # Run the database tests against TEST_DATABASE_URL, after the migrations
-test-integration: in-shell
+test-integration *args: in-shell
     test -n "${TEST_DATABASE_URL:-}" || { echo "TEST_DATABASE_URL is not set. Copy .env.example to .env." >&2; exit 1; }
     dbmate --env TEST_DATABASE_URL up
-    NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --project database
+    NODE_OPTIONS=--conditions=react-server node node_modules/vitest/vitest.mjs run --config .config/vitest.config.ts --project database {{ args }}
 
 # Biome, the TypeScript compiler after the route types, and the type-aware rules of Oxlint, per ADR-0110
 lint-ts: in-shell
@@ -121,6 +121,11 @@ lint-md: in-shell
 # Scan the working tree for committed secrets
 lint-secrets: in-shell
     gitleaks dir . --no-banner
+
+# Scan the whole git history for secrets, per ADR-0202. It needs every commit, so `just ci` runs it outside the sandbox.
+# It takes gitleaks from the lock of the flake, so the pre-push hook runs it outside the dev shell too.
+lint-secrets-history:
+    nix shell --inputs-from . nixpkgs#gitleaks --command gitleaks git --config .config/gitleaks.toml --gitleaks-ignore-path .config/gitleaksignore --redact --no-banner
 
 # JSON, JSONC, TOML, and YAML format, per ADR-0104
 lint-data: in-shell
@@ -148,8 +153,8 @@ format: in-shell
 # The fast gate: run it before you finish a change. The steps run in order, because next typegen and next build both write .next/
 check: lint test build
 
-# Run exactly what CI runs: every check of flake.nix in the Nix sandbox, the database tests and the image included
-ci:
+# Run what CI runs: the history scan for secrets, then every check of flake.nix in the Nix sandbox, the database tests and the image included
+ci: lint-secrets-history
     nix flake check --print-build-logs --max-jobs auto
 
 # Push what CI built to the binary cache, per ADR-0101. Without NIX_CACHE_URL it does nothing

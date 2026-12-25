@@ -7,8 +7,8 @@ const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.u
 export default defineConfig({
   resolve: {
     alias: {
-      "@": path("./src"),
-      "server-only": path("./tests/stubs/server-only.ts"),
+      "@": path("../src"),
+      "server-only": path("../tests/stubs/server-only.ts"),
     },
   },
   test: {

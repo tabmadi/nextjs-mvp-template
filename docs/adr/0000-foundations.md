@@ -1,7 +1,8 @@
 # ADR-0000: Foundations
 
 - **Status:** Accepted
-- **Decides:** The profile of this repo and its principles, the recipe contract, the shape and the comparisons of an ADR, and the license.
+- **Related:** [ADR-0103](0103-tasks.md), [ADR-0211](0211-self-hosted-mode.md), [ADR-0300](0300-data.md), [ADR-0304](0304-identity-and-authorization.md)
+- **Decides:** This repo is a modular monolith on a managed provider, held to fixed principles, with ADRs of one shape and the Apache-2.0 license.
 
 ## Context
 
@@ -35,7 +36,7 @@ A project with no decomposition pressure and no sovereignty constraint pays noth
 
 ### The shape of an ADR
 
-| Option | 1 Checkable | 2 Greppable | 3 Small | 4 Replaceable | Verdict |
+| Option | Checkable | Greppable | Small | Replaceable | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | Nygard: Context, Decision, Status, and Consequences | No section for rejected options | No rule list | Yes | One decision per record | Rejected. It records the outcome, not the comparison |
 | MADR 4: drivers, considered options, and their pros and cons | Yes | No rule list | Optional parts grow it | One decision per record | Rejected as a whole. Its drivers and considered options are taken |
@@ -66,7 +67,7 @@ Sources:
 
 This repo implements the `modular-monolith` profile: one deployable, one database, and one team, hosted by a provider.
 
-Six principles follow.
+These principles follow.
 
 **The menu is omakase.** The stack is decided in advance and pinned. Work starts at `build features`, not at `pick tools`. A deviation is allowed. It is deliberate, and an ADR records it.
 
@@ -82,7 +83,7 @@ Six principles follow.
 | --- | --- | --- |
 | Accounts | A forced new registration loses users | Password hashes are Argon2id PHC strings, per [ADR-0304](0304-identity-and-authorization.md) |
 | API credentials | A customer stores them in code and systems that this repo does not deploy | A credential is stored only as a hash of the full secret, per [ADR-0304](0304-identity-and-authorization.md) |
-| Balances | A prepaid balance is a debt to the customer | Money is an exact decimal, per [ADR-0300](0300-data.md) |
+| Balances | A prepaid balance is a debt to the customer | Money is a decimal with no rounding, per [ADR-0300](0300-data.md) |
 
 Everything else can be rebuilt: identifiers, API shapes, history, and the infrastructure.
 
@@ -92,9 +93,9 @@ Everything else can be rebuilt: identifiers, API shapes, history, and the infras
 
 An ADR states what is true of this repo. It is law, not a plan: no roadmap, no follow-ups, and no remark on unfinished work.
 
-**Every decision is an ADR, one decision per ADR.** An ADR states a rule as true now. A gap between an ADR and the code is a defect in the code.
+**Every decision is an ADR, one decision per ADR.** An ADR states a rule as true. A gap between an ADR and the code is a defect in the code.
 
-**An ADR has a fixed shape.** It has a `Status` and a one-sentence `Decides` line. Its sections are `Context`, `Decision drivers`, `Considered options`, `Decision`, `Consequences`, and `Rules`. `_template.md` holds the shape.
+**An ADR has a fixed shape.** It has a `Status`, a `Related` line that lists each ADR the body cites, and a one-sentence `Decides` line. Its sections are `Context`, `Decision drivers`, `Considered options`, `Decision`, `Consequences`, and `Rules`. `_template.md` holds the shape.
 
 **An ADR compares its options in a table.** Each column is a numbered decision driver, and the last column is the verdict. The chosen option is in bold. An ADR with no real alternative says so in one sentence instead of a table.
 
@@ -102,23 +103,11 @@ An ADR states what is true of this repo. It is law, not a plan: no roadmap, no f
 
 **The `Rules` section is a flat list,** so a grep over all ADRs finds every convention.
 
-**The number of an ADR names its topic.** A number has one fixed topic, so a reader finds a decision by its number, with no search. `docs/reference/adr-numbers.md` gives each number from 0000 to 0999 one slug and one topic. A repo writes an ADR only for the topics it has.
-
-| Numbers | Block |
-| --- | --- |
-| 0000 to 0099 | Foundations: the repo, the house style, tool adoption, and names |
-| 0100 to 0199 | Toolchain and delivery. 0100 to 0109 are the shared toolchain, and 0110 is the language |
-| 0200 to 0299 | Infrastructure, secrets, and enforcement |
-| 0300 to 0399 | The application platform and its data |
-| 0400 to 0499 | Interfaces |
-| 0500 to 0599 | Observability |
-| 0600 to 0699 | The development loop and behaviour |
-| 0700 to 0799 | The product |
-| 1000 and up | Local to one repo |
+**The number of an ADR names its topic.** A number has one fixed topic, so a reader finds a decision by its number, with no search. [The register of ADR numbers](../reference/adr-numbers.md) gives each number from 0000 to 0999 one slug and one topic, in blocks by layer. A repo writes an ADR only for the topics it has.
 
 A new topic that more than one repo can share gets a row in the register first, with the next free number in its block. A topic of one repo only takes a local number.
 
-**Inside this repo, an ADR links only to other ADRs and to its sources.** A README or a guide moves, and the ADR outlives it.
+**An ADR can link to any tracked file.** `just lint-prose` fails on a link to a file that git does not track.
 
 **The code is under the Apache License 2.0,** in `LICENSE`.
 
@@ -130,16 +119,16 @@ An ADR is for the engineer who maintains the repo. The root `README.md` helps a 
 
 ## Rules
 
-- Business rules live in `src/server/domain/` and import neither React, nor a database client, nor a request type.
+- Business rules live in `src/server/domain/` and import neither React, nor a database client, nor a request type. `(CI: lint-ts)`
 - A new deployable requires a decomposition force that the root `README.md` names and an ADR records.
-- Every ADR has a `Status`, a one-sentence `Decides` line, and the sections of `_template.md`.
+- Every ADR has a `Status`, a one-sentence `Decides` line, and the sections of `_template.md`. `(CI: lint-prose)`
+- An ADR that cites another ADR has a `Related` line. It lists each cited ADR once, and no other ADR. `(CI: lint-prose)`
 - One ADR settles one decision.
 - An ADR numbered below 1000 has the number and the slug that `docs/reference/adr-numbers.md` gives its topic. `(CI: lint-prose)`
 - A number from 1000 up is local to the repo, and the register does not list it.
 - A topic that more than one repo can share gets a row in the register before its ADR is written.
 - An ADR compares its options in a table with one column per decision driver, or says in one sentence why no alternative exists.
 - A claim in a comparison links to its source, or it is reasoning.
-- Inside this repo, an ADR links only to other ADRs and to its sources.
 - The recipes `setup`, `format`, `lint`, `test`, `check`, and `ci` exist, and their names do not change.
 - An ADR states what is true, never what is intended. No roadmap, follow-up, or status section.
 - Accounts, API credentials, and balances stay portable to the final product. Everything else can be rebuilt.

@@ -1,6 +1,6 @@
 # Requirements
 
-What the app does, per [ADR-0602](../adr/0602-behaviour-requirements.md). One file holds the behaviour of one module of the app. A test cites each ID in its name, so `just test -t NOTE-002` runs the proof of one requirement.
+What the app does, per [ADR-0602](../adr/0602-behaviour-requirements.md). One file holds the behaviour of one module of the app. A test cites each ID in its name. `just test-integration -t NOTE-005` runs the database proof of one requirement. `just test -t NOTE-002 --coverage.enabled=false` runs a unit proof, because the coverage floor holds only for the whole suite.
 
 | File | Prefix | Module |
 | --- | --- | --- |

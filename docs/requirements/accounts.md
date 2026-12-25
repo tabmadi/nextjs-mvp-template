@@ -9,7 +9,7 @@ What the accounts module does, per [ADR-0602](../adr/0602-behaviour-requirements
 | ID | Requirement |
 | --- | --- |
 | ACC-001 | The app trims and lowercases an email before it stores or compares it. |
-| ACC-002 | If an email has not exactly one at sign and a dotted domain, or holds a character outside ASCII, the app rejects it. |
+| ACC-002 | If an email has no at sign or more than one, has no dotted domain, or holds a character outside ASCII, the app rejects it. |
 | ACC-003 | The app accepts a new password of 12 or more characters, with no composition rule, and counts characters, not bytes. |
 | ACC-004 | If a password is longer than 1024 bytes, the app rejects it. |
 | ACC-005 | If a new password contains the email or its local part, the app rejects it. |

@@ -34,7 +34,7 @@ The first 17 rows are the chapters of [OWASP ASVS 5.0](https://owasp.org/www-pro
 | V16 Security Logging and Error Handling | yes | not claimed, per [ADR-0304](../adr/0304-identity-and-authorization.md) | not checked | [ADR-0303](../adr/0303-api-contracts-and-lifecycle.md), and [the security requirements](../requirements/security.md) | never |
 | V17 WebRTC | no. The app has no WebRTC | not claimed | does not apply | none | never |
 | Supply chain | yes | not claimed | not checked | [ADR-0102](../adr/0102-dependency-updates.md): pinned inputs, and reviewed updates. [ADR-0212](../adr/0212-delivery.md): no vulnerability scan by default | never |
-| Repository secrets | yes | the rules of [ADR-0202](../adr/0202-secrets.md) | met with a stated exception | `lint-secrets` in CI. The scan can miss a secret in an unknown format, per ADR-0202 | continuous |
+| Repository secrets | yes | the rules of [ADR-0202](../adr/0202-secrets.md) | met with a stated exception | `lint-secrets` and `lint-secrets-history` in CI, and [the credential register](credential-register.md). The scan can miss a secret in an unknown format, per ADR-0202 | continuous |
 | Platform and runtime hardening | yes | not claimed | not checked | [ADR-0211](../adr/0211-self-hosted-mode.md) and [ADR-0212](../adr/0212-delivery.md) | never |
 | Threat model | yes | not claimed | not checked | none | never |
 | Detection and response | yes | not claimed | not checked | [the runbooks](../guide/runbooks/README.md) | never |

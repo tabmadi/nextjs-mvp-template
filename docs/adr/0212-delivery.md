@@ -1,6 +1,7 @@
 # ADR-0212: Delivery
 
 - **Status:** Accepted
+- **Related:** [ADR-0000](0000-foundations.md), [ADR-0001](0001-documentation-conventions.md), [ADR-0101](0101-source-control-and-ci.md), [ADR-0102](0102-dependency-updates.md), [ADR-0211](0211-self-hosted-mode.md), [ADR-0300](0300-data.md)
 - **Decides:** The deployable artifact, the check of the environment at start, the local tiers, the CI gate, how migrations reach production, and no default vulnerability scan.
 
 ## Context

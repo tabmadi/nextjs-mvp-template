@@ -36,7 +36,7 @@ If a `template/` folder exists, read `template/AGENTS.md` before anything else.
 | Changing | Load | Then check |
 | --- | --- | --- |
 | A route, page, or component | [0400](docs/adr/0400-frontend.md) | `just lint-ts` |
-| Business logic | [0300](docs/adr/0300-data.md). The `src/server/domain` rule is the load-bearing one | `just test` |
+| Business logic | [0300](docs/adr/0300-data.md). The `src/server/domain` rule keeps the business rules testable and extractable | `just test` |
 | The schema, a migration, a repository, or a service | [0300](docs/adr/0300-data.md) | `just db-migrate`, `just test-integration` |
 | Any user-facing copy | the Simple English profile in [0001](docs/adr/0001-documentation-conventions.md#simple-english) | `just lint-ts` |
 | What the app does | [0602](docs/adr/0602-behaviour-requirements.md), then the file of the module in `docs/requirements/` | `just lint-prose`, `just test` |
@@ -65,5 +65,5 @@ If a `template/` folder exists, read `template/AGENTS.md` before anything else.
 - **The domain seam is the one structural rule.** `src/server/domain/` holds pure functions: no React import, no database handle, and no `Request`. Route handlers and server actions do transport and persistence, then call into it. So a later extraction into a separate service is a move, not a rewrite.
 - Next.js generates route types into `.next/types`. `tsc --noEmit` fails on a clean checkout until `next typegen` runs once. `just lint-ts` runs it for you.
 - Before you finish a change, run `just check` to lint, test, and build. `just test`, `lint`, and `format` run each step alone.
-- Before you push, run `just ci`. It runs exactly what CI runs, and the `pre-push` hook runs it too. [docs/guide/testing.md](docs/guide/testing.md) lists the fixes for common failures.
+- Before you push, run `just ci`. It runs what CI runs, and the `pre-push` hook runs it too. [docs/guide/testing.md](docs/guide/testing.md) lists the fixes for common failures.
 - Commit messages are a Conventional Commits title only, with no body. Never push unless asked to.

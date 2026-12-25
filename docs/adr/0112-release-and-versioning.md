@@ -1,8 +1,8 @@
 # ADR-0112: Release and versioning
 
 - **Status:** Accepted
-- **Related:** [ADR-0101](0101-source-control-and-ci.md), [ADR-0103](0103-tasks.md)
-- **Decides:** A repo that releases has one CalVer line derived from Conventional Commits, and SemVer is kept for anything published for an outside party to pin.
+- **Related:** [ADR-0101](0101-source-control-and-ci.md), [ADR-0212](0212-delivery.md)
+- **Decides:** This app names each deploy by its git SHA, and a project that releases uses one CalVer line and SemVer for an outside pinner.
 
 ## Context
 
@@ -21,7 +21,7 @@ A repo that gives each part its own version line has many numbers that nobody ke
 
 ## Considered options
 
-| Option | 1 One version | 2 Honest promise | 3 No new tool | Verdict |
+| Option | 1 One version | 2 Promise to its reader | 3 No new tool | Verdict |
 | --- | --- | --- | --- | --- |
 | **One CalVer line for the repo, and SemVer only for what an outside party pins** | **Yes** | **Yes. A date for an application, a contract for a library** | **Yes. cocogitto reads the commits** | **Chosen** *(reasoned)* |
 | SemVer for everything | Yes | No. An application has no consumer who reads the promise | Yes | Rejected on driver 2 *(reasoned)* |
@@ -36,13 +36,25 @@ Sources:
 
 ## Decision
 
+### This app cuts no release
+
+**The git SHA names each deploy.** The flake stamps the commit into `BUILD_VERSION`, and the build of the app takes the same commit as its version. A support request, a log, or a deploy names a build by that SHA.
+
+**The reason is size.** One team ships one deployable, and nobody pins it. A deploy starts from any commit of `master` that passes `just ci`, per [ADR-0212](0212-delivery.md). A release step adds a tag, a changelog, and a recipe that no reader uses.
+
+So the repo has no tag, no `CHANGELOG.md`, and no release recipe. `package.json` keeps the version `0.0.0`, which no reader reads.
+
+**The rules below bind once a project cuts releases.** A project that gains a reader of releases, such as a customer who asks what changed, adopts the CalVer line that follows.
+
+### When a project cuts releases
+
 **The repo has one release version, CalVer `vYYYY.0M.MICRO`.** `v2026.07.0` is the first release of July 2026, and `v2026.07.1` is the second. A part of the repo has no version of its own. Where a build tool needs a version field, the release writes the current CalVer into it.
 
 **A breaking marker heads the changelog and asks for review.** Under CalVer it computes no version bump.
 
 **SemVer is for an outside pinner.** A library, a package, or a tool that another repo pins by version uses SemVer. It has its own tag from the first release that anyone can pin.
 
-**A person cuts a release.** No merge releases anything by itself. A release tag is the only input of a production deploy.
+**A person cuts a release.** No merge releases anything by itself. A release tag is then the only input of a production deploy.
 
 **One changelog.** A repo that releases keeps one `CHANGELOG.md` at its root, generated from the commits, newest first.
 
@@ -57,14 +69,16 @@ Sources:
 
 ### Negative and Risks
 
+- **A git SHA says nothing about the date or the size of a change.** Accepted for one team that deploys from `master`. The commit log gives both.
 - **A CalVer number says nothing about compatibility.** Accepted for an application, because its users do not pin it. A part that an outside party pins moves to SemVer.
 
 ## Rules
 
-- Every commit on the default branch is a valid Conventional Commit, per ADR-0101. `(ref: Conventional Commits 1.0.0)`
+- Every commit on the default branch is a valid Conventional Commit, per ADR-0101. `(CI: lint-pr-title; ref: Conventional Commits 1.0.0)`
 - A repo that releases has one release version, CalVer `vYYYY.0M.MICRO`, with no version line for each part. `(ref: CalVer)`
 - A breaking marker heads the changelog and asks for review. Under CalVer it computes no version bump.
 - Anything published for an outside party to pin uses SemVer with its own tag. `(ref: SemVer)`
 - A person cuts each release. A merge never releases anything by itself.
 - A repo that releases keeps one `CHANGELOG.md`, generated from the commits, newest first. `(ref: Keep a Changelog)`
 - A hotfix branches from the release tag, not from the default branch.
+- This app cuts no release. The git SHA that `BUILD_VERSION` stamps names each deploy, and `package.json` keeps the version `0.0.0`.

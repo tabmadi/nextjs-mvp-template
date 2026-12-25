@@ -2,7 +2,7 @@
 
 | Path | Genre | Holds |
 | --- | --- | --- |
-| [`adr/`](adr) | Decisions | Every load-bearing decision, each with a normative `Rules` section |
+| [`adr/`](adr) | Decisions | Every decision the project depends on, each with a normative `Rules` section |
 | `guide/` | Procedures | A procedure someone executes |
 | `reference/` | Lookups | A lookup, a registry, or live state |
 | `research/` | Evidence | Dated observations of the outside world. A product decision is an ADR that cites them |

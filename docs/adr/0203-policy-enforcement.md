@@ -1,12 +1,12 @@
 # ADR-0203: Policy enforcement
 
 - **Status:** Accepted
-- **Related:** [ADR-0001](0001-documentation-conventions.md), [ADR-0101](0101-source-control-and-ci.md)
+- **Related:** [ADR-0001](0001-documentation-conventions.md), [ADR-0101](0101-source-control-and-ci.md), [ADR-0212](0212-delivery.md), [ADR-0300](0300-data.md), [ADR-0304](0304-identity-and-authorization.md), [ADR-0400](0400-frontend.md)
 - **Decides:** Each rule is enforced at one layer, the earliest that its party cannot bypass, review holds the rest, and one table states the security standing.
 
 ## Context
 
-A repo has several layers that can enforce a rule: the editor, the git hooks, the CI gate, the permissions of a tool or an agent, a runtime check, and review. Each ADR decides how to check its own rules. None decides which layer may hold which class of rule.
+A repo has several layers that can enforce a rule: the editor, the git hooks and the CI gate of [ADR-0101](0101-source-control-and-ci.md), the permissions of a tool or an agent, a runtime check, and review. Each ADR decides how to check its own rules. None decides which layer may hold which class of rule.
 
 That gap has two failure modes. A rule lands in a layer that its party can skip, so it is advice, not enforcement. Or a rule lands in two layers, and the second copy drifts from the first until nobody trusts either.
 
@@ -30,7 +30,7 @@ That gap has two failure modes. A rule lands in a layer that its party can skip,
 
 **A rule is enforced at the earliest layer that its constrained party cannot bypass.** Earliest, because early feedback is cheap. Cannot bypass, because that makes it enforcement and not advice. When the two conflict, the layer that cannot be bypassed wins.
 
-**A rule appears at one layer.** The losing layer does not carry a weaker copy for feedback. A second check is allowed only when it has a different subject. A lint of a file that a person edits and a runtime check of what the file produced are two subjects, not two copies.
+**A rule appears at one layer.** The losing layer does not carry a weaker copy for feedback. A second check is allowed only when it has a different subject. A lint of a file that a person edits and a runtime check of what the file produced are two subjects, not two copies. A git hook that runs the same recipe or tool config as the gate is the same check, run earlier. It is not a second copy. The rule bans a second implementation.
 
 **A rule names its layer.** In the `Rules` list, `(CI: <task>)` names a check of the gate and `(enforced: <mechanism>)` names a runtime or permission layer, per [ADR-0001](0001-documentation-conventions.md). Review enforces a rule with no annotation.
 
@@ -38,7 +38,18 @@ That gap has two failure modes. A rule lands in a layer that its party can skip,
 
 **No component is added only to enforce** a rule that an existing mechanism already enforces.
 
-The ADR that owns each mechanism decides what that mechanism does. A platform ADR with this number assigns its own layers to its classes of rule.
+The ADR that owns each mechanism decides what that mechanism does. This ADR assigns the layers of this app to its classes of rule.
+
+### The layers of this app
+
+| Class of rule | Layer | Why this layer owns it |
+| --- | --- | --- |
+| Repository properties: format, types, prose, the requirement trace, secrets in the tree and the history, the migrations, and the build | **The CI gate**, `just ci`, per [ADR-0101](0101-source-control-and-ci.md) and [ADR-0212](0212-delivery.md) | The subject is a file in a pull request. The git hooks run the same recipes earlier, so they are not a second copy |
+| Merges to `master`: squash only, a green gate, no force push, and no delete | **The forge ruleset** in `.github/ruleset.json`, per [ADR-0212](0212-delivery.md) | The subject is a merge. Only the forge sees it, and an author cannot skip it |
+| The environment of a running app | **The runtime check at start** in `src/server/env.ts`, per [ADR-0212](0212-delivery.md) | The values exist only where the app runs, so no file check sees them |
+| Who may call what | **The app**, through `allowed` in `src/server/domain/`, per [ADR-0304](0304-identity-and-authorization.md) | The subject is a request, not a file |
+| What the app may do to the schema | **The database roles**: `app` changes rows, and only `app_owner` changes the schema, per [ADR-0300](0300-data.md) | The database refuses the change, so a broken app cannot drop a table |
+| What a browser may load and run | **The HTTP headers** of `next.config.ts`, the Content Security Policy among them, per [ADR-0400](0400-frontend.md) | The browser enforces them on every page, and a fault in a page cannot remove them |
 
 ### The security standing shows what holds
 
@@ -64,13 +75,14 @@ The ADR that owns each mechanism decides what that mechanism does. A platform AD
 
 - **Review enforces the choice of layer.** A rule can sit at the wrong layer, and nothing rejects it. The annotation makes the mistake visible in a diff.
 - **A check in the gate fails open.** A check that did not run counts as passed. The class of rules that the gate holds is the class where that is acceptable.
-- **The table is only as true as its last check.** A row that nobody examined says `never`, and review keeps the Checked column honest.
+- **The table is only as true as its last check.** A row that nobody examined says `never`, and review keeps the Checked column true.
 
 ## Rules
 
-- Every rule is enforced at exactly one layer: the earliest layer that its constrained party cannot bypass. A second copy at another layer is not added for feedback.
+- Every rule is enforced at one layer: the earliest layer that its constrained party cannot bypass. A second implementation at another layer is not added for feedback. A hook that runs the same recipe or tool config as the gate is the same check run earlier, not a second copy.
 - A rule carries the annotation of the layer that enforces it. Review enforces a rule with no annotation. `(ref: ADR-0001)`
 - A rule that fails in review twice gets a check at the earliest layer that can hold it.
 - No component is added whose only purpose is to enforce a rule that an existing mechanism already enforces.
 - The repo states its security standing in `docs/reference/security-standing.md`, with the rows and columns that tabkit holds. `(CI: lint-prose)`
 - The repo claims no security bar unless an ADR claims one. A Target in the security standing cites that ADR.
+- In this app, the CI gate enforces repository properties, and the forge ruleset enforces merges. The app enforces its environment and each request. Database roles enforce schema rights, and HTTP headers enforce what a browser loads.

@@ -1,6 +1,7 @@
 # ADR-0110: TypeScript
 
 - **Status:** Accepted
+- **Related:** [ADR-0002](0002-tool-adoption.md), [ADR-0100](0100-toolchain.md), [ADR-0104](0104-formatters-and-linters.md)
 - **Decides:** Node.js runs Next.js and the tests, Bun only installs, Biome and every type-aware Oxlint rule lint the code, and bun2nix locks dependencies.
 
 ## Context
@@ -94,6 +95,8 @@ Biome is both the linter and the formatter, for TypeScript, JavaScript, and CSS.
 
 Biome reads a config in `.config/` only with `--config-path .config`, and only when the config excludes `.config` from its own files. Biome does not support this layout officially. If a release breaks it, the config moves back to the root.
 
+Next.js reads `next.config.ts`, and its PostCSS step reads `postcss.config.mjs`, only at the root. So both stay at the root, per [ADR-0104](0104-formatters-and-linters.md). Vitest reads `.config/vitest.config.ts` through `--config` in every recipe and check.
+
 Oxlint runs every type-aware rule that the pinned tsgolint knows, from `.config/oxlint.json`. `prefer-readonly-parameter-types` is off, because it flags each parameter of a mutable library type, such as `Request` or a Drizzle row. In `tests/`, the `no-unsafe-*` rules, `require-await`, and `promise-function-async` are off, because a test reads untyped JSON and stubs async work. `return-await` is `always`, so it agrees with the `useAwait` rule of Biome. Oxlint reads only `src` and `tests`. It also ignores `node_modules` and `.next` at every depth, because a build in the Nix sandbox has no Git files to read ignore rules from. Type information for build output can use all the memory of a machine. So `just lint-types` uses one thread and limits each process to 8 GiB of address space.
 
 The `package.json` scripts only call the `just` recipes. A new command is a recipe in `justfile`, not a script.
@@ -123,4 +126,5 @@ Sources:
 - Vitest runs with at most two workers.
 - A Biome rule is disabled by name with a reason in `.config/biome.jsonc`. `(CI: lint-ts)`
 - Every Biome call passes `--config-path .config`, and the config excludes `.config` from its files.
+- `next.config.ts` and `postcss.config.mjs` are the only tool configs of this ADR at the root. Every Vitest call passes `--config .config/vitest.config.ts`.
 - `bun.nix` matches `bun.lock` in every commit.

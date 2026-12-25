@@ -1,11 +1,12 @@
 # ADR-0602: Behaviour requirements
 
 - **Status:** Accepted
+- **Related:** [ADR-0001](0001-documentation-conventions.md), [ADR-0100](0100-toolchain.md)
 - **Decides:** What the app does is a list of EARS requirements with IDs in `docs/requirements/`, a test cites each ID, and tabkit checks the trace.
 
 ## Context
 
-Four questions about the app need a home. An ADR says why the app works as it does. The code and its types give the exact shape of the data. A guide says how a person does a task. The fourth question has no home: what the app does. Examples are which actor gets refused, and what a rejected form leaves behind.
+Four questions about the app need a home. An ADR says why the app works as it does. The code and its types give the shape of the data. A guide says how a person does a task. The fourth question has no home: what the app does. Examples are which actor gets refused, and what a rejected form leaves behind.
 
 That answer lives in handler code, in test names, and in the head of the person who wrote them. A human reader and a coding agent both rebuild it from the code before each change. They rebuild it differently, and a change that breaks an unstated rule passes review.
 
@@ -26,7 +27,7 @@ That answer lives in handler code, in test names, and in the head of the person 
 
 | Option | 1 Checked | 2 One file | 3 One place | 4 No new runtime | 5 Standing fact | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| Gherkin feature files, run by a step runner | Yes. The runner executes each step | Yes | Yes | No. A step layer and a runner that Bun does not ship | Yes | Rejected. It adds a runner and a second test language |
+| Gherkin feature files, run by a step runner | Yes. The runner executes each step | Yes | Yes | No. A step layer and a runner beside Vitest | Yes | Rejected. It adds a runner and a second test language |
 | Spec Kit or Kiro: a spec, a plan, and a task list for each feature | No. The files are prose | Yes | No. The design file repeats the ADRs | Yes | No. The plan and the tasks are planned work | Rejected |
 | OpenSpec: a spec folder and a `changes/` folder of proposals | No. The files are prose | Yes | Yes | No. A CLI merges each change | No. A proposal is planned work, and the pull request diff already holds it | Rejected |
 | No requirements: the tests are the requirements | Yes | No. A reader rebuilds the rules from many test files | Yes | Yes | Yes | Rejected. A deleted test removes its rule with no trace |
@@ -38,14 +39,14 @@ Sources:
 - Kiro commits `requirements.md` in EARS, `design.md`, and `tasks.md`: [Kiro, specs](https://kiro.dev/docs/specs/).
 - Spec Kit commits a spec, a plan, and tasks for each feature: [GitHub Spec Kit](https://github.com/github/spec-kit).
 - OpenSpec keeps current specs and a folder of change proposals: [OpenSpec](https://github.com/Fission-AI/OpenSpec).
-- Bun selects tests by name: [Bun, the test runner](https://bun.sh/docs/cli/test).
+- Vitest selects tests by name: [Vitest, test filtering](https://vitest.dev/guide/filtering).
 
 ### The check of the trace
 
 | Option | 1 Checked | 4 No new runtime | 6 The same check everywhere | Verdict |
 | --- | --- | --- | --- | --- |
-| A TypeScript port of the Go linter of the platform template, in this repo | Yes | Yes. Bun runs it | No. Each repo with behaviour copies the script | Rejected. The copies drift |
-| The Go linter of the platform template | Yes | No. Go joins the dev shell for one check | No. Each repo copies the tool | Rejected |
+| A trace script in TypeScript, in this repo | Yes | Yes. Node.js runs it | No. Each repo with behaviour copies the script | Rejected. The copies drift |
+| A Go trace program | Yes | No. Go joins the dev shell for one check | No. Each repo copies the tool | Rejected |
 | **A rule group of tabkit** | **Yes** | **Yes. Every repo already pins tabkit** | **Yes. It reaches every repo through the pin, and it acts only when a requirements file exists** | **Chosen** |
 
 Sources:
@@ -80,7 +81,7 @@ An ID names one meaning. A requirement whose meaning changes gets a new number, 
 
 ### The trace
 
-A test cites a requirement with its ID at the start of the test name: `test("NOTE-002 rejects a blank title", ...)`. A test can cite more than one ID, and more than one test can cite an ID. `just test -t NOTE-002` runs the proof of one requirement.
+A test cites a requirement with its ID at the start of the test name: `test("NOTE-002 rejects a blank title", ...)`. A test can cite more than one ID, and more than one test can cite an ID. `just test-integration -t NOTE-005` runs the database proof of one requirement. `just test -t NOTE-002 --coverage.enabled=false` runs a unit proof, because the coverage floor holds only for the whole suite.
 
 The `requirement` rules of tabkit check the trace in both directions, in `just lint-prose` and in CI. Every requirement has a citing test, and every ID that a test cites exists. A requirement with no test is a claim with no proof, so the build is red until the test exists.
 

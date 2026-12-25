@@ -1,6 +1,7 @@
 # ADR-0304: Identity and authorization
 
 - **Status:** Accepted
+- **Related:** [ADR-0000](0000-foundations.md), [ADR-0212](0212-delivery.md), [ADR-0300](0300-data.md)
 - **Decides:** Sign-in with Better Auth, the password policy, the storage of API credentials, the tenancy model, the authorization seam, no default security bar, and `security.txt`.
 
 ## Context
@@ -198,6 +199,7 @@ A session read is a database query. The cookie cache of Better Auth would save i
 - While a user has a second factor, sign-in opens a session only after a valid code. A code works only once.
 - Enrolment in a second factor ends every other session of the user.
 - A password reset token works once and for at most 30 minutes. A finished reset ends every session of the user.
+- Each sign-in, failed or not, and each refused API call writes one security event through `src/server/security-log.ts`, as a JSON line with `type: security`. An event never holds a password, a token, or a secret. `(ref: OWASP ASVS 5.0 V16.3.1, V16.3.2)`
 - A reset request gives the same answer for an unknown email and sends it no mail.
 - The session cookie is `SameSite=Lax`, `Secure`, and `HttpOnly`. `(ref: RFC 6265bis)`
 - An API credential is a random secret of at least 128 bits with a fixed product prefix. The database stores only its SHA-256 hash and a display prefix. The secret is shown once.
