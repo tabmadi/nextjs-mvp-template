@@ -112,11 +112,11 @@ describe("the notes API", () => {
     }
     const first = await (await GET(listRequest(secret, "?limit=2"))).json();
     expect(first.items).toHaveLength(2);
-    expect(first.nextCursor).toEqual(expect.any(String));
-    const cursor = `?limit=2&cursor=${encodeURIComponent(first.nextCursor)}`;
+    expect(first.next_cursor).toEqual(expect.any(String));
+    const cursor = `?limit=2&cursor=${encodeURIComponent(first.next_cursor)}`;
     const second = await (await GET(listRequest(secret, cursor))).json();
     expect(second.items).toHaveLength(1);
-    expect(second.nextCursor).toBeUndefined();
+    expect(second.next_cursor).toBeUndefined();
     const ids = [...first.items, ...second.items].map((note: { id: string }) => note.id);
     expect(new Set(ids).size).toBe(3);
   });

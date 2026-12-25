@@ -9,7 +9,7 @@ import { createNote, notePage } from "@/server/services/notes";
 // The notes of the organization of the credential, per ADR-0303.
 
 function view({ id, title, body, createdAt }: Note) {
-  return { id, title, body, createdAt: createdAt.toISOString() };
+  return { id, title, body, created_at: createdAt.toISOString() };
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
@@ -31,7 +31,7 @@ export const GET = listRoute(listNotesContract, async ({ actor, query, reply }) 
     return apiError(400, "The cursor is not one that this API gave.", "invalid_cursor");
   }
   const { notes, next } = await notePage(actor, query.limit, after);
-  return reply(200, { items: notes.map(view), ...(next && { nextCursor: cursorOf(next) }) });
+  return reply(200, { items: notes.map(view), ...(next && { next_cursor: cursorOf(next) }) });
 });
 
 export const POST = writeRoute(createNoteContract, async ({ actor, input, db, reply }) => {

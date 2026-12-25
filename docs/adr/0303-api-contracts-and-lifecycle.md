@@ -113,7 +113,7 @@ A contract checks the shape of a request. A business rule stays in the domain, p
 
 A path holds no version. Every endpoint is under `/api/`, and its URL stays the same when its contract changes.
 
-A list pages with a cursor. Its contract is a `ListContract`, and `listRoute` runs it. The query takes `limit`, at most 100 and 20 when absent, and `cursor`. The body is `{ "items": [...], "nextCursor": "..." }`, newest first. `nextCursor` names the last item of the page, and the last page has none. A client sends it back as `cursor` and never reads it. A `limit` out of range or a cursor that the API did not give gets 400. The notes cursor holds the time and the id of the last note, because two notes can share a time.
+Property names on the wire are snake_case, as in the Zalando guidelines and the sovereign platform, so `created_at` and `next_cursor` read the same in both. A list pages with a cursor. Its contract is a `ListContract`, and `listRoute` runs it. The query takes `limit`, at most 100 and 20 when absent, and `cursor`. The body is `{ "items": [...], "next_cursor": "..." }`, newest first. `next_cursor` names the last item of the page, and the last page has none. A client sends it back as `cursor` and never reads it. A `limit` out of range or a cursor that the API did not give gets 400. The notes cursor holds the time and the id of the last note, because two notes can share a time.
 
 The helpers wrap the handler in `withApiCredential` of `src/server/http/api.ts`. The wrapper first reads `Api-Version`, a date that names the contract of the request. `API_VERSIONS` in `src/server/http/versions.ts` lists the known dates, and the first is `2026-12-24`. A missing or unknown date gets 400, with no work done.
 
@@ -190,7 +190,8 @@ A webhook is signed with HMAC-SHA256 over the timestamp and the body, in the `We
 
 - Every endpoint under `/api/` except the OpenAPI document and the health check has a contract and runs through `readRoute`, `listRoute`, or `writeRoute`. `(CI: ci)`
 - A path of the API holds no version.
-- A list pages with an opaque cursor. It takes `limit`, at most 100 and 20 when absent, and `cursor`, and answers `items` newest first with `nextCursor` while more follow. A list never answers a bare array or takes an offset. `(CI: ci)`
+- A property name on the wire is snake_case, such as `created_at` and `next_cursor`. The code maps a camelCase field to it in the view. `(ref: Zalando RESTful API Guidelines)`
+- A list pages with an opaque cursor. It takes `limit`, at most 100 and 20 when absent, and `cursor`, and answers `items` newest first with `next_cursor` while more follow. A list never answers a bare array or takes an offset. `(CI: ci)`
 - Every request to an endpoint with a contract sends `Api-Version` with a date of `API_VERSIONS`. A missing or unknown date gets 400 with the type `urn:problem-type:invalid_api_version`. `(CI: ci)`
 - Every response after the date resolves echoes it in `Api-Version`, and every API response carries `Vary: Api-Version`. `(CI: ci)`
 - A breaking change of a contract adds a new date, and the API serves that date and the one before it. One `Change` value maps a response back one date, and only `respond` compares dates.

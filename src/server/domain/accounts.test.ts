@@ -1,5 +1,11 @@
 import { describe, expect, test as it } from "vitest";
-import { normalizeEmail, parseLoginInput, passwordError, validateRegistration } from "./accounts";
+import {
+  normalizeEmail,
+  parseLoginInput,
+  passwordError,
+  sessionTooOld,
+  validateRegistration,
+} from "./accounts";
 
 describe("normalizeEmail", () => {
   it("ACC-001 trims and lowercases", () => {
@@ -17,7 +23,21 @@ describe("normalizeEmail", () => {
   });
 });
 
+describe("sessionTooOld", () => {
+  it("ACC-034 ends a session 30 days after sign-in, and not before", () => {
+    const signIn = new Date("2026-01-01T00:00:00Z");
+    expect(sessionTooOld(signIn, new Date("2026-01-30T23:59:59Z"))).toBe(false);
+    expect(sessionTooOld(signIn, new Date("2026-01-31T00:00:01Z"))).toBe(true);
+  });
+});
+
 describe("passwordError", () => {
+  it("ACC-033 rejects a common password in any case", () => {
+    expect(passwordError("Q1W2E3R4T5Y6", "alice@example.com")).toBe(
+      "This password is too common. Choose another.",
+    );
+  });
+
   it("ACC-003 accepts 12 characters with no composition rule", () => {
     expect(passwordError("correcthorse", "alice@example.com")).toBeNull();
   });

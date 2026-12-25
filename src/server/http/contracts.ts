@@ -12,7 +12,7 @@ const note = z.object({
   id: z.uuid(),
   title: z.string(),
   body: z.string(),
-  createdAt: z.iso.datetime(),
+  created_at: z.iso.datetime(),
 });
 
 export const listNotesContract = {

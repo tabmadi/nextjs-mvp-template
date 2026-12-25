@@ -5,6 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { getDb } from "./db/client";
 import { accounts, sessions, twoFactors, users, verifications } from "./db/schema";
+import { SESSION_IDLE_SECONDS } from "./domain/accounts";
 import { TOTP_DIGITS, TOTP_ISSUER, TOTP_PERIOD_SECONDS } from "./domain/two-factor";
 import { env } from "./env";
 import { appUrl, sendMail } from "./mail/send";
@@ -32,7 +33,8 @@ export function createAuth(plugins: BetterAuthPlugin[] = []) {
     }),
     // PostgreSQL generates every id.
     advanced: { database: { generateId: false } },
-    session: { expiresIn: 8 * 60 * 60, updateAge: 60 * 60 },
+    // Each use moves the end of an idle session, at most once a day. `requireActor` holds the absolute limit.
+    session: { expiresIn: SESSION_IDLE_SECONDS, updateAge: 24 * 60 * 60 },
     emailAndPassword: {
       enabled: true,
       disableSignUp: true,

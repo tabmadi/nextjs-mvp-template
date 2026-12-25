@@ -13,6 +13,7 @@ What the accounts module does, per [ADR-0602](../adr/0602-behaviour-requirements
 | ACC-003 | The app accepts a new password of 12 or more characters, with no composition rule, and counts characters, not bytes. |
 | ACC-004 | If a password is longer than 1024 bytes, the app rejects it. |
 | ACC-005 | If a new password contains the email or its local part, the app rejects it. |
+| ACC-033 | If a new password is one of the 10,000 most common passwords of 12 or more characters, in any case, the app rejects it. |
 | ACC-006 | If a registration has more than one fault, the app reports every fault at once and creates nothing. |
 | ACC-007 | When a person registers, the app creates a personal organization with that user as its owner. |
 | ACC-008 | The app stores a password only as an Argon2id PHC hash in a credential account. |
@@ -28,6 +29,8 @@ What the accounts module does, per [ADR-0602](../adr/0602-behaviour-requirements
 | ACC-013 | If a sign-in names an unknown email, the app creates no user. |
 | ACC-014 | If a client signs up through Better Auth directly, the app refuses it, so every user comes from registration. |
 | ACC-015 | When the app ends the sessions of a user, it ends every session it issued to that user. |
+| ACC-035 | The app shows a signed-in user every open session of their own, and ends any one of them or every other one. The page never shows a session token. |
+| ACC-034 | The app ends a session after 7 days with no use, and 30 days after sign-in even while it is in use. |
 
 ## Second factor
 

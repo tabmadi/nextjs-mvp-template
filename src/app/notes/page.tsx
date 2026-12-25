@@ -12,6 +12,9 @@ export default async function NotesPage() {
       <div className="flex items-baseline justify-between">
         <h1 className="text-3xl font-semibold tracking-tight">Notes</h1>
         <div className="flex gap-4 text-sm">
+          <a href="/account/sessions" className="underline">
+            Sessions
+          </a>
           <a href="/account/password" className="underline">
             Password
           </a>

@@ -21,9 +21,9 @@ export const pageQuery = z.object({
 });
 export type PageQuery = z.output<typeof pageQuery>;
 
-/** One page of a list: its `items`, and `nextCursor` while more follow, per ADR-0303. */
+/** One page of a list: its `items`, and `next_cursor` while more follow, per ADR-0303. */
 export function page<T extends z.ZodType>(item: T) {
-  return z.object({ items: z.array(item), nextCursor: z.string().optional() });
+  return z.object({ items: z.array(item), next_cursor: z.string().optional() });
 }
 
 /** A list. Its query is the page query, and it answers one page. */

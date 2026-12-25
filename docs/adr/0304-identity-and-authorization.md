@@ -65,7 +65,7 @@ The application owns the tables `users`, `accounts`, `sessions`, `verifications`
 
 | Part | Where |
 | --- | --- |
-| The Better Auth configuration: the adapter, the Argon2id hash, and database sessions of eight hours | `src/server/auth.ts` |
+| The Better Auth configuration: the adapter, the Argon2id hash, and database sessions with an idle limit of 7 days | `src/server/auth.ts` |
 | One instance per process, with the `nextCookies` plugin, created on first use | `getAuth` in `src/auth.ts` |
 | Sign-in | `/login`, a server action that calls `signInEmail` of Better Auth |
 | Sign-out | a button whose server action calls `signOut` of Better Auth |
@@ -92,7 +92,7 @@ A login page that the application owns takes over guarantees that the built-in p
 | The back button never traps a user in a redirect | Sign-in, sign-out, and registration redirect with `RedirectType.replace`, so `/login` and the signed-in page leave the history. `/login` does not redirect a signed-in user, so no two pages send a user to each other. A redirect that depends on the session carries `Cache-Control: no-store`, so the back and forward buttons never replay a redirect from an earlier session state. Next.js sets it on a redirect from a page. A redirect from a proxy sets it explicitly |
 | A failed attempt keeps what the user typed | React resets a form after its action. The action returns the typed values, except the password, and the form refills them |
 
-A session is a row in `sessions`, and the cookie holds its token. A session read checks the row. `endSessions` deletes every row of a user, which ends every issued session at once.
+A session is a row in `sessions`, and the cookie holds its token. A session read checks the row. The limits are easy for a start, because many products are simple tools: a session ends after 7 days with no use, and 30 days after sign-in in any case. `requireActor` holds the absolute limit. A product that holds sensitive data shortens both, per OWASP ASVS 5.0 V7.1.1. `endSessions` deletes every row of a user, which ends every issued session at once.
 
 ### Passwords
 
@@ -104,6 +104,7 @@ A session is a row in `sessions`, and the cookie holds its token. A session read
 | Composition rules | None. No required uppercase letter, digit, or symbol |
 | Rotation | None forced |
 | Similarity | A password that resembles the email of the user is rejected |
+| Common passwords | A password among the 10,000 most common of 12 or more characters is rejected, in any case. `src/server/domain/common-passwords.json` holds the SHA-1 of each, from the Pwdb top million of SecLists, MIT, so the repo holds no password in clear text. `just common-passwords <file>` rebuilds it from a local copy, with no network |
 
 The shape follows [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html): length carries the strength. Composition rules and forced rotation push users toward predictable patterns. This is also the policy of the sovereign profile.
 
@@ -189,9 +190,11 @@ A session read is a database query. The cookie cache of Better Auth would save i
 - Sign-in, sign-out, and registration redirect with a history replace, not a push. The login page does not redirect a signed-in user.
 - A redirect that depends on the session carries `Cache-Control: no-store`.
 - A session is a row in `sessions`. Ending the sessions of a user deletes its rows.
+- A session ends after 7 days with no use, and 30 days after sign-in. `(ref: OWASP ASVS 5.0 V7.3.1, V7.3.2)`
 - Passwords are Argon2id hashes stored as PHC strings. `(ref: RFC 9106)`
 - A password has at least 12 characters and at most 1024 UTF-8 bytes. No composition rule and no forced rotation apply. `(ref: NIST SP 800-63B)`
 - A password that resembles the email of the user is rejected.
+- A password among the 10,000 most common, in any case, is rejected. `(ref: OWASP ASVS 5.0 V6.2.4)`
 - While a user has a second factor, sign-in opens a session only after a valid code. A code works only once.
 - Enrolment in a second factor ends every other session of the user.
 - A password reset token works once and for at most 30 minutes. A finished reset ends every session of the user.
