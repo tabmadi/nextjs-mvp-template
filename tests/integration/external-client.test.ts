@@ -50,7 +50,7 @@ describe("Api-Version", () => {
     const response = await POST(call({}, { title: "Title", body: "Text" }));
     expect(response.status).toBe(400);
     const listed = await (await GET(call({ "api-version": LATEST_API_VERSION }))).json();
-    expect(listed.data).toEqual([]);
+    expect(listed.items).toEqual([]);
   });
 
   it("API-016 a response echoes the resolved date and varies on the header", async () => {

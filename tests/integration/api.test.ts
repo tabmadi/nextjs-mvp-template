@@ -43,6 +43,12 @@ function request(method: string, secret: string | null, body?: unknown, key?: st
   });
 }
 
+function listRequest(secret: string, query: string) {
+  return new Request(`http://localhost/api/notes${query}`, {
+    headers: { "api-version": LATEST_API_VERSION, authorization: `Bearer ${secret}` },
+  });
+}
+
 async function noteScope(key: string) {
   const { owner } = await credential();
   return { organizationId: owner.organizationId, route: "POST /api/notes", key };
@@ -92,7 +98,36 @@ describe("the notes API", () => {
     const created = await POST(request("POST", secret, { title: "First", body: "Text" }));
     expect(created.status).toBe(201);
     const listed = await (await GET(request("GET", secret))).json();
-    expect(listed.data.map((note: { title: string }) => note.title)).toEqual(["First"]);
+    expect(listed.items.map((note: { title: string }) => note.title)).toEqual(["First"]);
+  });
+
+  it("API-018 a list answers one page, newest first, and the cursor of the next", async () => {
+    const { owner, secret } = await credential();
+    // Three notes in one millisecond. A Date keeps only milliseconds, so this is where a cursor can lose a note.
+    for (const micros of ["100", "200", "300"]) {
+      const createdAt = sql`${`2026-01-01T00:00:00.123${micros}Z`}::timestamptz`;
+      await getDb()
+        .insert(notes)
+        .values({ organizationId: owner.organizationId, title: micros, body: "Text", createdAt });
+    }
+    const first = await (await GET(listRequest(secret, "?limit=2"))).json();
+    expect(first.items).toHaveLength(2);
+    expect(first.nextCursor).toEqual(expect.any(String));
+    const cursor = `?limit=2&cursor=${encodeURIComponent(first.nextCursor)}`;
+    const second = await (await GET(listRequest(secret, cursor))).json();
+    expect(second.items).toHaveLength(1);
+    expect(second.nextCursor).toBeUndefined();
+    const ids = [...first.items, ...second.items].map((note: { id: string }) => note.id);
+    expect(new Set(ids).size).toBe(3);
+  });
+
+  it("API-019 a limit above 100 or a cursor that the API did not give gets 400", async () => {
+    const { secret } = await credential();
+    for (const query of ["?limit=101", "?cursor=not-a-cursor"]) {
+      const res = await GET(listRequest(secret, query));
+      expect(res.status).toBe(400);
+      expect(res.headers.get("content-type")).toBe("application/problem+json");
+    }
   });
 
   it("API-004 a retry with the same Idempotency-Key and body returns the first response", async () => {

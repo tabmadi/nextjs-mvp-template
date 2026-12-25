@@ -23,13 +23,15 @@ Every call sends two headers:
 | `Authorization` | `Bearer` and the secret |
 | `Api-Version` | a date that the API knows, such as `2026-12-24` |
 
-List the notes:
+List the notes. A list answers one page, newest first, as `{ "items": [...], "nextCursor": "..." }`:
 
 ```bash
-curl -i http://localhost:3000/api/notes \
+curl -i "http://localhost:3000/api/notes?limit=20" \
   -H "Authorization: Bearer $API_CREDENTIAL" \
   -H "Api-Version: 2026-12-24"
 ```
+
+To read the next page, send the `nextCursor` of the page as `cursor`. The last page has no `nextCursor`. A `limit` is at most 100, and 20 when absent.
 
 Create a note. The `Idempotency-Key` makes a retry safe:
 

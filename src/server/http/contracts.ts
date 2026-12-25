@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { type Contract, errorBody, type WriteContract } from "./contract";
+import {
+  type Contract,
+  errorBody,
+  type ListContract,
+  page,
+  pageQuery,
+  type WriteContract,
+} from "./contract";
 
 const note = z.object({
   id: z.uuid(),
@@ -11,9 +18,10 @@ const note = z.object({
 export const listNotesContract = {
   method: "get",
   path: "/api/notes",
-  summary: "List the recent notes of the organization",
-  responses: { 200: z.object({ data: z.array(note) }) },
-} as const satisfies Contract;
+  summary: "List the notes of the organization, newest first",
+  query: pageQuery,
+  responses: { 200: page(note), 400: errorBody },
+} as const satisfies ListContract;
 
 export const createNoteContract = {
   method: "post",
@@ -24,4 +32,7 @@ export const createNoteContract = {
 } as const satisfies WriteContract;
 
 /** Every contract, for the OpenAPI document. */
-export const contracts: (Contract | WriteContract)[] = [listNotesContract, createNoteContract];
+export const contracts: (Contract | WriteContract | ListContract)[] = [
+  listNotesContract,
+  createNoteContract,
+];

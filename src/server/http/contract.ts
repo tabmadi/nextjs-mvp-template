@@ -14,6 +14,21 @@ export type Contract = {
 };
 export type WriteContract = Contract & { body: z.ZodType };
 
+/** The query of every list, per ADR-0303: at most 100 items, 20 when `limit` is absent, after the opaque `cursor`. */
+export const pageQuery = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  cursor: z.string().min(1).max(512).optional(),
+});
+export type PageQuery = z.output<typeof pageQuery>;
+
+/** One page of a list: its `items`, and `nextCursor` while more follow, per ADR-0303. */
+export function page<T extends z.ZodType>(item: T) {
+  return z.object({ items: z.array(item), nextCursor: z.string().optional() });
+}
+
+/** A list. Its query is the page query, and it answers one page. */
+export type ListContract = Contract & { query: typeof pageQuery };
+
 export const errorBody = z.object({
   type: z.string(),
   title: z.string(),
@@ -44,6 +59,25 @@ export function readRoute<const C extends Contract>(
   return withApiCredential(async (_request, actor) => {
     const { status, body } = await handler({ actor, reply: replyFor(contract) });
     return respond(status, body);
+  });
+}
+
+/** A list reads `limit` and `cursor` from the query. A value out of range is a 400. */
+export function listRoute<const C extends ListContract>(
+  contract: C,
+  handler: (context: {
+    actor: ApiActor;
+    query: PageQuery;
+    reply: ReplyFn<C>;
+  }) => Promise<Reply | Response>,
+) {
+  return withApiCredential(async (request, actor) => {
+    const parsed = contract.query.safeParse(Object.fromEntries(new URL(request.url).searchParams));
+    if (!parsed.success) {
+      return apiError(400, z.prettifyError(parsed.error), "invalid_query");
+    }
+    const result = await handler({ actor, query: parsed.data, reply: replyFor(contract) });
+    return result instanceof Response ? result : respond(result.status, result.body);
   });
 }
 

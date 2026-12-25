@@ -77,6 +77,19 @@ Sources:
 - [Google AIP-180](https://google.aip.dev/180), for backward compatible changes.
 - [RFC 9745](https://www.rfc-editor.org/rfc/rfc9745), for `Deprecation`, and [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594), for `Sunset`.
 
+### Paging a list
+
+| Option | A row added during a read | Cost on Postgres | Verdict |
+| --- | --- | --- | --- |
+| **An opaque cursor of the last item** | **no row is skipped or read twice** | an index range scan, at any depth | **Chosen.** The way Stripe and GitHub page a list. No jump to page N and no total count *(reasoned)* |
+| `offset` and `limit` | a row moves to the next page, so a reader skips or repeats it | the database reads and drops every row before the offset | Jumps to page N. Deep pages get slow |
+| A page number | the same as `offset` | the same as `offset` | A friendlier URL for a UI, with the same faults |
+
+| Option for the body | Verdict |
+| --- | --- |
+| **An object with `items` and the cursor of the next page** | **Chosen.** One shape for every list, so a generated client shares one pager, and the body can gain a field later |
+| A bare array, and the next page in a `Link` header, per RFC 8288 | The body never changes shape, but a client must read a header, and a generated client handles it poorly |
+
 ### The viewer of the public docs
 
 | Option | 6 Readable docs | Weight | Requests to another origin, measured under the CSP | Verdict |
@@ -94,13 +107,15 @@ Sources:
 
 ## Decision
 
-Each endpoint has a contract in `src/server/http/contracts.ts`: its method, its path, the Zod schema of its body, and the Zod schema of each response. `readRoute` and `writeRoute` of `src/server/http/contract.ts` run it. They check the request and filter the response. Only their `reply` function makes a response, and it removes each field that the schema does not name. A write filters its response before it stores the response. A response that does not match its schema gives a 500 and rolls back the work.
+Each endpoint has a contract in `src/server/http/contracts.ts`: its method, its path, the Zod schema of its body, and the Zod schema of each response. `readRoute`, `listRoute`, and `writeRoute` of `src/server/http/contract.ts` run it. They check the request and filter the response. Only their `reply` function makes a response, and it removes each field that the schema does not name. A write filters its response before it stores the response. A response that does not match its schema gives a 500 and rolls back the work.
 
 A contract checks the shape of a request. A business rule stays in the domain, per [ADR-0300](0300-data.md).
 
 A path holds no version. Every endpoint is under `/api/`, and its URL stays the same when its contract changes.
 
-Both helpers wrap the handler in `withApiCredential` of `src/server/http/api.ts`. The wrapper first reads `Api-Version`, a date that names the contract of the request. `API_VERSIONS` in `src/server/http/versions.ts` lists the known dates, and the first is `2026-12-24`. A missing or unknown date gets 400, with no work done.
+A list pages with a cursor. Its contract is a `ListContract`, and `listRoute` runs it. The query takes `limit`, at most 100 and 20 when absent, and `cursor`. The body is `{ "items": [...], "nextCursor": "..." }`, newest first. `nextCursor` names the last item of the page, and the last page has none. A client sends it back as `cursor` and never reads it. A `limit` out of range or a cursor that the API did not give gets 400. The notes cursor holds the time and the id of the last note, because two notes can share a time.
+
+The helpers wrap the handler in `withApiCredential` of `src/server/http/api.ts`. The wrapper first reads `Api-Version`, a date that names the contract of the request. `API_VERSIONS` in `src/server/http/versions.ts` lists the known dates, and the first is `2026-12-24`. A missing or unknown date gets 400, with no work done.
 
 Each later response, success or error, echoes the resolved date in `Api-Version`. `respond` of `src/server/http/problem.ts` adds `Vary: Api-Version` to every response of the API, so a cache keys on the date. The date comes from the request alone. No credential or organization stores one.
 
@@ -140,7 +155,7 @@ Every error is [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem detail
 
 | Status | `type` | When |
 | --- | --- | --- |
-| 400 | `urn:problem-type:invalid_api_version`, `urn:problem-type:invalid_json`, `urn:problem-type:invalid_idempotency_key` | The date is missing or unknown, or the request is malformed |
+| 400 | `urn:problem-type:invalid_api_version`, `urn:problem-type:invalid_json`, `urn:problem-type:invalid_idempotency_key`, `urn:problem-type:invalid_query`, `urn:problem-type:invalid_cursor` | The date is missing or unknown, or the request is malformed |
 | 401 | `about:blank` | The credential is missing, unknown, or revoked |
 | 409 | `about:blank` | The first request with this Idempotency-Key still runs |
 | 422 | `urn:problem-type:invalid_request`, a kind of the resource, or `urn:problem-type:idempotency_key_reused` | The body does not match the contract, the input fails a rule, or the key came with another body |
@@ -173,8 +188,9 @@ A webhook is signed with HMAC-SHA256 over the timestamp and the body, in the `We
 
 ## Rules
 
-- Every endpoint under `/api/` except the OpenAPI document and the health check has a contract and runs through `readRoute` or `writeRoute`. `(CI: ci)`
+- Every endpoint under `/api/` except the OpenAPI document and the health check has a contract and runs through `readRoute`, `listRoute`, or `writeRoute`. `(CI: ci)`
 - A path of the API holds no version.
+- A list pages with an opaque cursor. It takes `limit`, at most 100 and 20 when absent, and `cursor`, and answers `items` newest first with `nextCursor` while more follow. A list never answers a bare array or takes an offset. `(CI: ci)`
 - Every request to an endpoint with a contract sends `Api-Version` with a date of `API_VERSIONS`. A missing or unknown date gets 400 with the type `urn:problem-type:invalid_api_version`. `(CI: ci)`
 - Every response after the date resolves echoes it in `Api-Version`, and every API response carries `Vary: Api-Version`. `(CI: ci)`
 - A breaking change of a contract adds a new date, and the API serves that date and the one before it. One `Change` value maps a response back one date, and only `respond` compares dates.

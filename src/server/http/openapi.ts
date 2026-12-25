@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createDocument, type ZodOpenApiOperationObject } from "zod-openapi";
-import { type Contract, errorBody, type WriteContract } from "./contract";
+import { type Contract, errorBody, type ListContract, type WriteContract } from "./contract";
 import { API_VERSIONS, LATEST_API_VERSION } from "./versions";
 
 function json(schema: Contract["responses"][number], mediaType = "application/json") {
@@ -28,11 +28,12 @@ const IDEMPOTENCY_KEY: Parameter = {
   schema: { type: "string", minLength: 1, maxLength: 255 },
 };
 
-function operation(contract: Contract | WriteContract): ZodOpenApiOperationObject {
+function operation(contract: Contract | WriteContract | ListContract): ZodOpenApiOperationObject {
   const write = "body" in contract;
   return {
     summary: contract.summary,
     parameters: write ? [API_VERSION, IDEMPOTENCY_KEY] : [API_VERSION],
+    ...("query" in contract && { requestParams: { query: contract.query } }),
     ...(write && {
       requestBody: { required: true, content: json(contract.body) },
     }),
@@ -52,7 +53,7 @@ function operation(contract: Contract | WriteContract): ZodOpenApiOperationObjec
 }
 
 /** The OpenAPI document of the public API, per ADR-0303. */
-export function openApiDocument(contracts: (Contract | WriteContract)[]) {
+export function openApiDocument(contracts: (Contract | WriteContract | ListContract)[]) {
   const paths: Record<string, Record<string, ZodOpenApiOperationObject>> = {};
   for (const contract of contracts) {
     paths[contract.path] = { ...paths[contract.path], [contract.method]: operation(contract) };
