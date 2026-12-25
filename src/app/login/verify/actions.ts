@@ -5,6 +5,7 @@ import { RedirectType, redirect } from "next/navigation";
 import { formText } from "@/app/form-text";
 import { getAuth } from "@/auth";
 import { CODE_WRONG, normalizeCode } from "@/server/domain/two-factor";
+import { securityEvent } from "@/server/security-log";
 import { codeError } from "@/server/services/two-factor";
 
 export type CodeState = { error: string | null };
@@ -20,9 +21,11 @@ export async function verifyAction(_previous: CodeState, formData: FormData): Pr
   } catch (error) {
     const message = codeError(error);
     if (message) {
+      securityEvent("sign_in_failed", { reason: "wrong_code", factor: "totp" });
       return { error: message };
     }
     throw error;
   }
+  securityEvent("sign_in_succeeded", { factor: "totp" });
   return redirect("/notes", RedirectType.replace);
 }

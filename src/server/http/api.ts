@@ -2,6 +2,7 @@ import "server-only";
 
 import { bearerCredential } from "../domain/api-credentials";
 import type { Actor } from "../domain/authorization";
+import { securityEvent } from "../security-log";
 import { authenticateApiCredential, runIdempotent, runWrite } from "../services/api-credentials";
 import { allowAttempt } from "../services/rate-limit";
 import { problem, respond } from "./problem";
@@ -30,10 +31,20 @@ export function withApiCredential(handler: Handler) {
   const authenticated = async (request: Request) => {
     const secret = bearerCredential(request.headers.get("authorization"));
     if (!secret) {
+      securityEvent("api_refused", {
+        status: 401,
+        reason: "no_credential",
+        route: routeOf(request),
+      });
       return apiError(401, "Send a credential as `Authorization: Bearer sk_...`.");
     }
     const actor = await authenticateApiCredential(secret);
     if (!actor) {
+      securityEvent("api_refused", {
+        status: 401,
+        reason: "unknown_credential",
+        route: routeOf(request),
+      });
       return apiError(401, "This credential is unknown or revoked.");
     }
     if (!(await allowAttempt("api:credential", actor.credentialId, API_RATE_LIMIT))) {
