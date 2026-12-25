@@ -48,6 +48,13 @@ What the accounts module does, per [ADR-0602](../adr/0602-behaviour-requirements
 | ACC-029 | When a reset sets a password, the app ends every session of the user and sends a notice. |
 | ACC-030 | If a reset link is older than 30 minutes, the app rejects it. |
 
+## Password change
+
+| ID | Requirement |
+| --- | --- |
+| ACC-031 | When a signed-in user gives the current password and a new one, the app sets the new password. It ends every other session of the user. |
+| ACC-032 | If the current password is wrong, or the new password breaks the password rules, the app refuses the change and keeps the old password. |
+
 ## Organizations
 
 | ID | Requirement |
