@@ -46,7 +46,15 @@ Count the forces that apply. Zero is the common answer, and this repo is built f
 
 ---
 
-## The stack
+## When not to use this
+
+- **A decomposition force applies.** Two teams block each other, or a part must fail or deploy alone. Use a row above `modular-monolith`.
+- **Self-hosting is binding, and one machine is not enough.** Use [sovereign-platform-template](https://github.com/tabmadi/sovereign-platform-template).
+- **The app is a static site.** A server, a database, and accounts are a cost with no return.
+
+---
+
+## Stack
 
 | Layer | Choice | Why this one |
 | --- | --- | --- |
@@ -108,7 +116,17 @@ just dev                          # the inner loop
 
 ---
 
-## Starting a project
+## Decisions
+
+Decisions live in [`docs/adr`](docs/adr) and rank above every other file, including [`AGENTS.md`](AGENTS.md). Start at [ADR-0000](docs/adr/0000-foundations.md). `template/adr/0000-template-contract.md` records what makes this repo a template.
+
+[ADR-0001](docs/adr/0001-documentation-conventions.md) holds the rules for every text in the repo: Simple English, the banned constructs, and the comment rules.
+
+What the app does lives in [`docs/requirements`](docs/requirements/README.md), one file for each module, per [ADR-0602](docs/adr/0602-behaviour-requirements.md). A test cites each requirement by its ID.
+
+---
+
+## Using this repo
 
 Make a new project with Nix. It copies every file except the `template/` folder, which holds what only the template needs:
 
@@ -148,14 +166,6 @@ The button copies every file, the `template/` folder included. Its first commit,
 4. Follow the steps above from step 2, and skip the steps on the pin and on `AGENTS.md`. Your repository already has git.
 
 ---
-
-## Documentation
-
-Decisions live in [`docs/adr`](docs/adr) and rank above every other file, including [`AGENTS.md`](AGENTS.md). Start at [ADR-0000](docs/adr/0000-foundations.md). `template/adr/0000-template-contract.md` records what makes this repo a template.
-
-[ADR-0001](docs/adr/0001-documentation-conventions.md) holds the rules for every text in the repo: Simple English, the banned constructs, and the comment rules.
-
-What the app does lives in [`docs/requirements`](docs/requirements/README.md), one file for each module, per [ADR-0602](docs/adr/0602-behaviour-requirements.md). A test cites each requirement by its ID.
 
 ## License
 
