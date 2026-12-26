@@ -89,7 +89,9 @@
   "overrides": [
     {
       "files": [
-        "**/tests/**"
+        "**/tests/**",
+        "**/*.test.ts",
+        "**/*.test.tsx"
       ],
       "rules": {
         "typescript/no-unsafe-assignment": "off",

@@ -120,7 +120,7 @@ lint-md: in-shell
 
 # Scan the working tree for committed secrets
 lint-secrets: in-shell
-    gitleaks dir . --no-banner
+    gitleaks dir . --config .config/gitleaks-local.toml --no-banner
 
 # Scan the whole git history for secrets, per ADR-0202. It needs every commit, so `just ci` runs it outside the sandbox.
 # It takes gitleaks from the lock of the flake, so the pre-push hook runs it outside the dev shell too.

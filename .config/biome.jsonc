@@ -89,7 +89,23 @@
         // Next.js route files export route-segment config next to the component. These names are the API of Next.js.
         "useComponentExportOnlyModules": {
           "level": "error",
-          "options": { "allowExportNames": ["metadata", "generateMetadata", "viewport", "dynamic", "revalidate"] },
+          "options": {
+            "allowExportNames": [
+              "metadata",
+              "generateMetadata",
+              "viewport",
+              "generateViewport",
+              "generateStaticParams",
+              "dynamic",
+              "revalidate",
+              "fetchCache",
+              "runtime",
+              // An Open Graph or icon image route describes its image next to the component.
+              "alt",
+              "size",
+              "contentType",
+            ],
+          },
         },
       },
     },

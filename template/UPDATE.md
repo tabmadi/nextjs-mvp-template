@@ -45,6 +45,7 @@ The update starts and ends with `tabkit template-drift`. It compares every file 
    | Deleted or renamed | Delete or move the file, unless the project keeps it on purpose |
 
    - When the project and the template conflict, stop and ask the owner.
+   - `docs/reference/security-standing.md` describes the template. Set each row that a feature of the project changed, with its evidence, and keep those rows in the merge.
    - A path that the project keeps on purpose gets a `--keep` argument, and the pull request gives the reason.
 
 7. Apply the changes of the lock files by running the tools, never by a text merge.

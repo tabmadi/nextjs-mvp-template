@@ -66,7 +66,7 @@ Every provider that runs a container runs this image, so a change of provider ch
 
 The rest of the code reads typed values through `env()` and never reads `process.env`. The variables that Next.js and Node.js own, such as `NODE_ENV`, `NEXT_RUNTIME`, `NEXT_PHASE`, and `PORT`, stay outside the schema.
 
-The image build sets no variable of the schema. So no module calls `env()` when it loads, and a page or a layout that reads `env()` calls `await connection()` from `next/server` first. It then renders at request time, not during the prerender of the build.
+The image build sets no variable of the schema. So no module calls `env()` when it loads, and a page or a layout that reads `env()` calls `await connection()` from `next/server` first. It then renders at request time, not during the prerender of the build. A layout's call does not cover its pages. The root `loading.tsx` is a Suspense boundary, so the build prerenders a page apart from its layout. So a page that reads `env()` calls `await connection()` itself.
 
 `GET /api/health/live` answers `200` while the process serves requests. The image health check calls it.
 
@@ -125,7 +125,7 @@ The old and the new image both run against the migrated database for a short tim
 - `src/server/env.ts` holds one Zod schema for every environment variable of the app, and `src/instrumentation.ts` parses it at start.
 - Code reads the environment only through `env()`. Only the variables of Next.js and Node.js are read from `process.env`.
 - An error of the environment names every faulty variable and never shows a value.
-- No module calls `env()` when it loads. A page or a layout that reads `env()` calls `await connection()` first. `(CI: ci)`
+- No module calls `env()` when it loads. A page or a layout that reads `env()` calls `await connection()` first, and a layout's call does not cover its pages. `(CI: ci)`
 - `GET /api/health/live` returns `200` while the process serves requests.
 - A provider database URL uses `sslmode=verify-full`.
 - Production migrations run as an explicit deployment step before the new image serves traffic, never at application startup.

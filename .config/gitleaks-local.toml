@@ -1,0 +1,6 @@
+# The local scan uses the shared rules, and skips the git-ignored secrets of the self-hosted host, per ADR-0211.
+[extend]
+path = ".config/gitleaks.toml"
+
+[allowlist]
+paths = ['''^infra/secrets/''']
