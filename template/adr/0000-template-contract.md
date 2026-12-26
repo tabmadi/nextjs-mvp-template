@@ -44,6 +44,8 @@ The hosting mode decides whether a project keeps `infra/`, per [TPL-0001](0001-h
 
 Renovate proposes each new commit of the template as an update of `flake.lock`, per ADR-0102. A change outside the shared files follows `template/UPDATE.md` of the pinned commit, and keeps every choice that the project made.
 
+The update starts and ends with `tabkit template-drift`, which compares every file of the project with every version in the history of the template. So a change that an earlier update missed shows again, and the pin cannot hide it. The full check runs only in an update. A project is free to stay on its version, so no gate of the project runs it, and a project holds no file for it.
+
 ### What this template holds
 
 The sample code shows the structure, not a feature set. A project replaces the sample `notes` module with its own modules, and keeps the accounts.
@@ -68,3 +70,4 @@ A project that pins the template fetches it once into the Nix store, and the dri
 - `template/shared.txt` lists every file that a project keeps identical to the template.
 - A project pins the template as the input `template` of `flake.nix`, and `flake.lock` holds the commit.
 - A project takes a change of a shared file with `just template-sync`, and any other change with `template/UPDATE.md`.
+- An update starts and ends with `tabkit template-drift`. No gate of a project runs it.
