@@ -10,7 +10,7 @@ Each ADR ends with a flat **Rules** section and has a one-sentence **Decides** l
 | [0004](0004-periodic-review.md) | The repo reviews itself in seven fixed stages, from a guide in the repo, and each stage removes before it adds |
 | [0100](0100-toolchain.md) | Nix with flakes pins every tool and runs every check through tabkit, with the tools on `nixpkgs-unstable` and NixOS machines on stable NixOS |
 | [0101](0101-source-control-and-ci.md) | Git hooks and the Actions runner of the forge run `just ci`, cocogitto checks every title, gitleaks blocks secrets, and two files hold the labels |
-| [0102](0102-dependency-updates.md) | Renovate proposes every update to `flake.lock`, the language lock files, and the GitHub Actions, and the CI gate decides |
+| [0102](0102-dependency-updates.md) | Renovate proposes every update to `flake.lock`, the language lock files, and the GitHub Actions, and the quality gate decides |
 | [0103](0103-tasks.md) | `just` runs every task, and the recipe names `setup`, `format`, `lint`, `test`, `check`, and `ci` are a contract |
 | [0104](0104-formatters-and-linters.md) | One formatter for each tracked file type, each with a check, and every tool config in `.config/` |
 | [0105](0105-editor.md) | Zed is the supported editor, with committed project settings, and no check depends on an editor |
