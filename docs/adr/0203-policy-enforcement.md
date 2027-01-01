@@ -6,7 +6,7 @@
 
 ## Context
 
-A repo has several layers that can enforce a rule: the editor, the git hooks and the CI gate of [ADR-0101](0101-source-control-and-ci.md), the permissions of a tool or an agent, a runtime check, and review. Each ADR decides how to check its own rules. None decides which layer may hold which class of rule.
+A repo has several layers that can enforce a rule: the editor, the git hooks and the quality gate of [ADR-0101](0101-source-control-and-ci.md), the permissions of a tool or an agent, a runtime check, and review. Each ADR decides how to check its own rules. None decides which layer may hold which class of rule.
 
 That gap has two failure modes. A rule lands in a layer that its party can skip, so it is advice, not enforcement. Or a rule lands in two layers, and the second copy drifts from the first until nobody trusts either.
 
@@ -22,7 +22,7 @@ That gap has two failure modes. A rule lands in a layer that its party can skip,
 | Option | 1 Early | 2 Cannot be skipped | 3 One layer | Verdict |
 | --- | --- | --- | --- | --- |
 | **The earliest layer that the constrained party cannot bypass, one layer for each class** | **Yes, up to the layer that cannot be skipped** | **Yes** | **Yes** | **Chosen. Where early and unskippable conflict, unskippable wins** *(reasoned)* |
-| Every rule in the CI gate | Yes | No for a rule about a runtime or an outward action, which happens outside the repo | Yes | Rejected on driver 2 *(reasoned)* |
+| Every rule in the quality gate | Yes | No for a rule about a runtime or an outward action, which happens outside the repo | Yes | Rejected on driver 2 *(reasoned)* |
 | Every rule in one policy engine | No | Yes | Yes | Rejected on drivers 1 and 4. Its outage also blocks every change, including the fix *(reasoned)* |
 | Every rule in review | No | Yes | Yes | Rejected on driver 1. Review tires, and a tired reviewer misses a rule *(reasoned)* |
 
@@ -44,7 +44,7 @@ The ADR that owns each mechanism decides what that mechanism does. This ADR assi
 
 | Class of rule | Layer | Why this layer owns it |
 | --- | --- | --- |
-| Repository properties: format, types, prose, the requirement trace, secrets in the tree and the history, the migrations, and the build | **The CI gate**, `just ci`, per [ADR-0101](0101-source-control-and-ci.md) and [ADR-0212](0212-delivery.md) | The subject is a file in a pull request. The git hooks run the same recipes earlier, so they are not a second copy |
+| Repository properties: format, types, prose, the requirement trace, secrets in the tree and the history, the migrations, and the build | **The quality gate**, `just ci`, per [ADR-0101](0101-source-control-and-ci.md) and [ADR-0212](0212-delivery.md) | The subject is a file in a pull request. The git hooks run the same recipes earlier, so they are not a second copy |
 | Merges to `master`: squash only, a green gate, no force push, and no delete | **The forge ruleset** in `.github/ruleset.json`, per [ADR-0212](0212-delivery.md) | The subject is a merge. Only the forge sees it, and an author cannot skip it |
 | The environment of a running app | **The runtime check at start** in `src/server/env.ts`, per [ADR-0212](0212-delivery.md) | The values exist only where the app runs, so no file check sees them |
 | Who may call what | **The app**, through `allowed` in `src/server/domain/`, per [ADR-0304](0304-identity-and-authorization.md) | The subject is a request, not a file |
@@ -85,4 +85,4 @@ The ADR that owns each mechanism decides what that mechanism does. This ADR assi
 - No component is added whose only purpose is to enforce a rule that an existing mechanism already enforces.
 - The repo states its security standing in `docs/reference/security-standing.md`, with the rows and columns that tabkit holds. `(CI: lint-prose)`
 - The repo claims no security bar unless an ADR claims one. A Target in the security standing cites that ADR.
-- In this app, the CI gate enforces repository properties, and the forge ruleset enforces merges. The app enforces its environment and each request. Database roles enforce schema rights, and HTTP headers enforce what a browser loads.
+- In this app, the quality gate enforces repository properties, and the forge ruleset enforces merges. The app enforces its environment and each request. Database roles enforce schema rights, and HTTP headers enforce what a browser loads.
